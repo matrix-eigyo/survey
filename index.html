@@ -1,0 +1,2298 @@
+<!DOCTYPE html><html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATRIX 現地調査</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1D9E75">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:14px;color:#1a1a1a;background:#f5f5f3;min-height:100vh}
+.app{max-width:760px;margin:0 auto;padding:16px}
+.header{background:#fff;border:1px solid #e0e0db;border-radius:12px;padding:14px 18px;margin-bottom:12px}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.project-title-wrap{flex:1;min-width:200px}
+.project-label{font-size:10px;color:#aaa;letter-spacing:0.05em;margin-bottom:3px}
+.project-title-input{font-size:15px;font-weight:600;border:none;background:transparent;color:#1a1a1a;width:100%;outline:none;padding:0}
+.project-title-input::placeholder{color:#ccc}
+.progress-bar{height:4px;background:#eee;border-radius:2px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;background:#1D9E75;transition:width 0.3s}
+.common-banner{background:#EAF3DE;border:1px solid #9FE1CB;border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.common-banner-label{font-size:11px;font-weight:600;color:#0F6E56;white-space:nowrap}
+.common-field{display:flex;align-items:center;gap:6px;flex:1;min-width:160px}
+.common-field label{font-size:11px;color:#3B6D11;white-space:nowrap}
+.common-field input{font-size:12px;padding:5px 8px;border:1px solid #9FE1CB;border-radius:6px;background:#fff;color:#1a1a1a;flex:1;min-width:80px}
+.common-field input:focus{outline:none;border-color:#1D9E75}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{padding:7px 16px;border:1px solid #d0d0cb;border-radius:8px;background:#f5f5f3;cursor:pointer;font-size:13px;color:#666;user-select:none}
+.tab:hover{background:#ececea}
+.tab.active{background:#fff;border-color:#999;color:#1a1a1a;font-weight:500}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.btn{padding:7px 14px;border:1px solid #d0d0cb;border-radius:8px;background:#fff;cursor:pointer;font-size:12px;white-space:nowrap;font-weight:500;color:#333}
+.btn:hover{background:#f5f5f3}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:#E1F5EE;border-color:#1D9E75;color:#0F6E56}
+.btn-primary:hover{background:#c8edd9}
+.btn-blue{background:#E6F1FB;border-color:#185FA5;color:#185FA5}
+.btn-blue:hover{background:#c8ddf5}
+.card{background:#fff;border:1px solid #e0e0db;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.status-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;font-weight:500}
+.st-未{background:#eee;color:#666}
+.st-実施済み{background:#EAF3DE;color:#3B6D11}
+.list-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid #f0f0ec;cursor:pointer;border-radius:8px}
+.list-row:last-child{border-bottom:none}
+.list-row:hover{background:#f9f9f7}
+.list-num{font-size:12px;font-weight:600;color:#888;min-width:54px}
+.list-name{flex:1;font-size:13px;font-weight:500}
+.list-sub{font-size:11px;color:#999;margin-top:2px}
+.add-btn{width:100%;padding:9px;border:1px dashed #ccc;border-radius:8px;background:transparent;cursor:pointer;font-size:13px;color:#888;margin-top:8px}
+.add-btn:hover{background:#f9f9f7}
+.back-btn{font-size:12px;color:#888;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;padding:4px 0}
+.back-btn:hover{color:#333}
+.section-title{font-size:11px;font-weight:600;color:#888;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:8px}
+.field-label{font-size:11px;color:#888;margin-bottom:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=text],select,textarea{width:100%;font-size:13px;padding:7px 10px;border:1px solid #d0d0cb;border-radius:8px;background:#fff;color:#1a1a1a;font-family:inherit}
+input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:#1D9E75}
+textarea{min-height:60px;resize:vertical}
+.device-group{margin-bottom:10px}
+.device-group-label{font-size:11px;font-weight:600;color:#555;margin-bottom:5px;padding-bottom:3px;border-bottom:1px solid #f0f0ec}
+.device-chips{display:flex;gap:5px;flex-wrap:wrap}
+.device-chip{padding:4px 11px;border:1px solid #d0d0cb;border-radius:20px;font-size:12px;cursor:pointer;background:#f5f5f3;user-select:none}
+.device-chip:hover{background:#ececea}
+.device-chip.selected{background:#E1F5EE;border-color:#1D9E75;color:#0F6E56;font-weight:500}
+.memo-checks{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.memo-check{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.memo-check input[type=checkbox]{width:15px;height:15px;accent-color:#1D9E75;cursor:pointer}
+.action-row{display:flex;gap:8px;margin-top:6px}
+.save-btn{flex:2;padding:9px 16px;border:1px solid #1D9E75;border-radius:8px;background:#E1F5EE;cursor:pointer;font-size:13px;font-weight:600;color:#0F6E56}
+.save-btn:hover{background:#c8edd9}
+.del-btn{flex:1;padding:9px;border:1px solid #f0c0c0;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;color:#A32D2D}
+.del-btn:hover{background:#fff5f5}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.metric{background:#fff;border:1px solid #e0e0db;border-radius:10px;padding:12px 14px}
+.metric-label{font-size:11px;color:#888;margin-bottom:4px}
+.metric-value{font-size:24px;font-weight:600}
+.modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center}
+.modal-bg.active{display:flex}
+.modal{background:#fff;border-radius:12px;padding:20px 22px;max-width:520px;width:92%;border:1px solid #e0e0db}
+.modal h2{font-size:15px;font-weight:600;margin-bottom:10px}
+.modal textarea{min-height:140px;font-family:monospace;font-size:12px;background:#f9f9f7}
+.modal-btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+code{font-family:monospace;font-size:11px;background:#f0f0ec;padding:2px 5px;border-radius:4px}
+.photo-card{border:1px solid #e0e0db;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.photo-card-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#f9f9f7;border-bottom:1px solid #f0f0ec}
+.photo-card-label{font-size:12px;font-weight:600;color:#555}
+.photo-card-actions{display:flex;gap:5px}
+.photo-btn{padding:4px 10px;border:1px solid #d0d0cb;border-radius:6px;background:#fff;cursor:pointer;font-size:11px;color:#333}
+.photo-btn:hover{background:#f5f5f3}
+.photo-empty{height:90px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#bbb;cursor:pointer;background:#fafafa}
+.photo-empty:hover{background:#f5f5f3}
+.photo-preview{position:relative;cursor:pointer}
+.photo-preview img{width:100%;display:block;max-height:220px;object-fit:contain;background:#f0f0ec}
+.photo-preview-label{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.5);color:#fff;font-size:11px;padding:2px 7px;border-radius:4px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;border-radius:8px;padding:8px 20px;font-size:13px;display:none;z-index:300;white-space:nowrap;pointer-events:none}
+
+/* ===== ANNOTATION MODAL ===== */
+.anno-modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.82);z-index:200;flex-direction:column}
+.anno-modal-bg.active{display:flex}
+.anno-header{background:#222;padding:8px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;border-bottom:1px solid #333}
+.anno-title{color:#fff;font-size:13px;font-weight:600;margin-right:4px;white-space:nowrap}
+.anno-sep{width:1px;height:28px;background:#444;margin:0 4px;flex-shrink:0}
+.anno-group{display:flex;align-items:center;gap:4px}
+.anno-group-label{color:#888;font-size:10px;white-space:nowrap;margin-right:2px}
+.atool{padding:5px 9px;border:1px solid #444;border-radius:6px;background:#333;cursor:pointer;font-size:12px;color:#ccc;white-space:nowrap;user-select:none}
+.atool:hover{background:#3a3a3a;color:#fff}
+.atool.active{background:#1D9E75;border-color:#1D9E75;color:#fff;font-weight:600}
+.atool.danger{border-color:#c0392b}
+.atool.danger:hover{background:#c0392b;color:#fff}
+.anno-color-swatch{width:22px;height:22px;border-radius:50%;border:2px solid #555;cursor:pointer;flex-shrink:0;transition:border-color 0.1s}
+.anno-color-swatch:hover{border-color:#aaa}
+.anno-color-swatch.active{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.anno-num{width:52px;font-size:12px;padding:4px 6px;border:1px solid #444;border-radius:6px;background:#333;color:#ddd;text-align:center}
+.anno-num:focus{outline:none;border-color:#1D9E75}
+.anno-canvas-wrap{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:#111;position:relative}
+.anno-footer{background:#222;padding:8px 14px;display:flex;align-items:center;gap:8px;flex-shrink:0;border-top:1px solid #333}
+.anno-hint{color:#999;font-size:11px;flex:1}
+.anno-save-btn{padding:7px 22px;border:none;border-radius:8px;background:#1D9E75;color:#fff;cursor:pointer;font-size:13px;font-weight:600}
+.anno-save-btn:hover{background:#169060}
+.anno-cancel-btn{padding:7px 16px;border:1px solid #555;border-radius:8px;background:transparent;color:#ccc;cursor:pointer;font-size:13px}
+.anno-cancel-btn:hover{background:#333}
+#anno-canvas{display:block;touch-action:none}
+
+/* selected object info bar */
+.anno-sel-bar{background:#1a3a2a;border:1px solid #1D9E75;border-radius:6px;padding:5px 10px;color:#9FE1CB;font-size:11px;display:none;align-items:center;gap:10px;flex-wrap:wrap}
+.anno-sel-bar.visible{display:flex}
+
+@media(max-width:600px){
+  .grid2{grid-template-columns:1fr}
+  .summary-grid{grid-template-columns:repeat(3,1fr)}
+  .anno-header{gap:4px}
+  .anno-sep{display:none}
+}
+
+.toast{white-space:normal;max-width:90vw;text-align:center}
+.sync-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #e0e0db;border-radius:10px;padding:7px 10px;margin-bottom:10px;font-size:12px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#f0f0ec;color:#555;font-size:12px;line-height:1.5}
+.pill.ok{background:#E1F5EE;color:#0F6E56}
+.pill.warn{background:#FFF8E1;color:#7a5d00}
+.pill.err{background:#FDECEA;color:#a00;font-weight:600}
+#project-list .list-row{gap:8px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ===================== 案件一覧（ホーム） ===================== -->
+<div id="home-view">
+  <div class="header">
+    <div style="font-size:18px;font-weight:700">MATRIX 現地調査</div>
+    <div style="font-size:12px;color:#888;margin-top:4px">入力内容はこの端末に自動保存され、電波があるときにGoogleドライブへ自動で送られます。「保存」ボタンを押す必要はありません。</div>
+  </div>
+  <div class="sync-bar"><span class="sync-state pill"></span></div>
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="newProject()">＋ 新しい案件</button>
+    <button class="btn" onclick="document.getElementById('project-file-input').click()">📂 旧ファイル取り込み（HTML/JSON）</button>
+    <input type="file" id="project-file-input" accept=".html,.htm,.json,text/html,application/json" style="display:none" onchange="importProjectFile(this)">
+    <button class="btn" onclick="showRestore()">☁ ドライブから復元</button>
+    <button class="btn" onclick="showSettings()" style="margin-left:auto">⚙ 設定</button>
+  </div>
+  <div class="card" style="padding:8px 12px"><div id="project-list"></div></div>
+</div>
+
+<!-- ===================== 案件（間口一覧・詳細） ===================== -->
+<div id="project-view" style="display:none">
+<div class="back-btn" onclick="backToHome()">← 案件一覧</div>
+<div class="header">
+  <div class="header-top">
+    <div class="project-title-wrap">
+      <div class="project-label">案件名 / プロジェクト名</div>
+      <input type="text" class="project-title-input" id="project-title" placeholder="例：○○工場 RFID安否確認システム 第2期" oninput="saveProjectTitle()">
+    </div>
+    <div id="progress-text" style="font-size:12px;color:#888;white-space:nowrap"></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+<div class="sync-bar">
+  <span id="save-state" class="pill ok">💾 端末に自動保存</span>
+  <span class="sync-state pill"></span>
+  <button class="btn" style="padding:3px 10px;font-size:11px;margin-left:auto" onclick="flushAll();Sync.kick(0)">今すぐ同期</button>
+</div>
+<div class="common-banner">
+  <span class="common-banner-label">全箇所共通</span>
+  <div class="common-field"><label>使用タグ：</label><input type="text" id="common-tag" placeholder="例：Tag31" oninput="saveCommon()"></div>
+  <div class="common-field"><label>測定起点：</label><input type="text" id="common-origin" placeholder="例：胸の高さ" oninput="saveCommon()"></div>
+  <div class="common-field"><label>作業者：</label><input type="text" id="common-worker" placeholder="" oninput="saveCommon()"></div>
+  <div class="common-field"><label>寸法単位：</label><input type="text" id="common-dimUnit" placeholder="例：mm" oninput="saveCommon()"></div>
+</div>
+
+<div id="main-view">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('list')">間口一覧</div>
+    <div class="tab" onclick="switchTab('summary')">集計</div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="showImportModal()">▼ CSVインポート</button>
+    <button class="btn" onclick="exportCSV()">CSV出力</button>
+    <button class="btn" onclick="exportPDF()">PDF出力</button>
+    <button class="btn" onclick="addLocation()">＋ 間口追加</button>
+    <button class="btn" onclick="exportJSON()">JSON書き出し</button>
+    <button class="btn" onclick="document.getElementById('json-file-input').click()">📂 JSON読み込み</button>
+    <input type="file" id="json-file-input" accept=".json" style="display:none" onchange="importJSON(this)">
+  </div>
+
+  <div id="tab-list">
+    <div class="card" style="padding:8px 12px">
+      <div id="location-list"></div>
+      <button class="add-btn" onclick="addLocation()">＋ 間口を追加</button>
+    </div>
+  </div>
+  <div id="tab-summary" style="display:none">
+    <div class="summary-grid" id="summary-metrics"></div>
+    <div class="card" id="summary-table"></div>
+    <div class="card" id="device-breakdown"></div>
+  </div>
+</div>
+
+<div id="detail-view" style="display:none">
+  <div class="back-btn" onclick="confirmBack()">← 一覧に戻る</div>
+  <div id="detail-content"></div>
+</div>
+</div>
+
+<!-- 設定モーダル -->
+<div id="modal-settings" class="modal-bg">
+  <div class="modal">
+    <h2>⚙ ドライブ同期の設定</h2>
+    <p style="font-size:12px;color:#666;margin-bottom:10px">設置手順書の「Apps Script」で発行したURLと合言葉を入力します。</p>
+    <div class="field-label" style="color:#333;font-weight:600">ウェブアプリのURL</div>
+    <input type="text" id="set-url" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:10px">
+    <div class="field-label" style="color:#333;font-weight:600">合言葉</div>
+    <input type="text" id="set-key" placeholder="Apps Script に設定した APP_KEY" autocomplete="off" style="margin-bottom:10px">
+    <div id="set-result" style="font-size:12px;min-height:18px;margin-bottom:6px"></div>
+    <div id="set-storage" style="font-size:11px;color:#888;margin-bottom:6px"></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="testSettings()">接続テスト</button>
+      <button class="btn" onclick="hideSettings()">閉じる</button>
+      <button class="btn btn-primary" onclick="saveSettings()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 復元モーダル -->
+<div id="modal-restore" class="modal-bg">
+  <div class="modal">
+    <h2>☁ ドライブから復元</h2>
+    <p style="font-size:12px;color:#666;margin-bottom:10px">端末の故障・交換時や、別のタブレットで続きを行うときに使います。</p>
+    <div id="restore-list" style="max-height:50vh;overflow:auto"></div>
+    <div class="modal-btns"><button class="btn" onclick="hideRestore()">閉じる</button></div>
+  </div>
+</div>
+
+<!-- CSV Import Modal -->
+<div id="modal-import" class="modal-bg">
+  <div class="modal">
+    <h2>CSVインポート</h2>
+    <p style="font-size:12px;color:#666;margin-bottom:6px">1行目をヘッダーとして読み飛ばします。列順：</p>
+    <p style="margin-bottom:8px"><code>箇所NO,箇所名,設置場所,機器ID,エリアID,エリア/区域名,管理外区分,使用機器,ステータス,備考</code></p>
+    <div style="margin-bottom:10px">
+      <button class="btn btn-primary" style="width:100%;padding:10px;font-size:13px" onclick="document.getElementById('csv-file-input').click()">📂 CSVファイルを選択して読み込む</button>
+      <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none" onchange="loadCSVFile(this)">
+      <div id="csv-file-name" style="font-size:11px;color:#888;margin-top:5px;text-align:center">ファイル未選択</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div style="flex:1;height:1px;background:#e0e0db"></div>
+      <span style="font-size:11px;color:#aaa">または直接貼り付け</span>
+      <div style="flex:1;height:1px;background:#e0e0db"></div>
+    </div>
+    <textarea id="csv-input" placeholder="M2-04,倉庫棟 北口,北壁,RDR-004,AREA-C,エリアC,区域内,,未,
+M2-05,正面玄関,正面壁,RDR-005,AREA-A,エリアA,区域外,,未,アスファルト工事要" style="min-height:100px"></textarea>
+    <div style="display:flex;gap:16px;margin-top:10px;padding:10px 12px;background:#f9f9f7;border-radius:8px;border:1px solid #e0e0db">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+        <input type="radio" name="import-mode" value="merge" checked="" style="accent-color:#1D9E75">
+        <span><strong>上書き更新</strong><span style="font-size:11px;color:#888;display:block">箇所NOが一致→更新、新規→追加。写真・編集内容は保持。</span></span>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+        <input type="radio" name="import-mode" value="append" style="accent-color:#1D9E75">
+        <span><strong>追記</strong><span style="font-size:11px;color:#888;display:block">既存データはそのまま、CSVの内容を末尾に追加。</span></span>
+      </label>
+    </div>
+    <div class="modal-btns">
+      <button class="btn" onclick="hideImportModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="importCSV()">インポート実行</button>
+    </div>
+  </div>
+</div>
+
+<!-- Annotation Modal -->
+<div id="anno-modal" class="anno-modal-bg">
+  <div class="anno-header">
+    <span class="anno-title">画像編集</span>
+    <div class="anno-sep"></div>
+
+    <div class="anno-group">
+      <span class="anno-group-label">ツール</span>
+      <button class="atool active" id="atool-select" onclick="setATool('select')">▷ 選択</button>
+      <button class="atool" id="atool-arrow" onclick="setATool('arrow')">→ 矢印</button>
+      <button class="atool" id="atool-line" onclick="setATool('line')">― 直線</button>
+      <button class="atool" id="atool-rect" onclick="setATool('rect')">□ 四角</button>
+      <button class="atool" id="atool-text" onclick="setATool('text')">T テキスト</button>
+      <button class="atool" id="atool-pen" onclick="setATool('pen')">✏ フリー</button>
+    </div>
+    <div class="anno-sep"></div>
+
+    <div class="anno-group">
+      <span class="anno-group-label">色</span>
+      <div class="anno-color-swatch active" style="background:#e53935" data-color="#e53935" onclick="setAColor(this)" title="赤"></div>
+      <div class="anno-color-swatch" style="background:#1E88E5" data-color="#1E88E5" onclick="setAColor(this)" title="青"></div>
+      <div class="anno-color-swatch" style="background:#43A047" data-color="#43A047" onclick="setAColor(this)" title="緑"></div>
+      <div class="anno-color-swatch" style="background:#FB8C00" data-color="#FB8C00" onclick="setAColor(this)" title="橙"></div>
+      <div class="anno-color-swatch" style="background:#FFD600" data-color="#FFD600" onclick="setAColor(this)" title="黄"></div>
+      <div class="anno-color-swatch" style="background:#fff;border-color:#999" data-color="#ffffff" onclick="setAColor(this)" title="白"></div>
+      <div class="anno-color-swatch" style="background:#222" data-color="#222222" onclick="setAColor(this)" title="黒"></div>
+    </div>
+    <div class="anno-sep"></div>
+
+    <div class="anno-group">
+      <span class="anno-group-label">太さ</span>
+      <input class="anno-num" type="number" id="a-stroke" value="3" min="1" max="30">
+    </div>
+    <div class="anno-group">
+      <span class="anno-group-label">文字サイズ</span>
+      <input class="anno-num" type="number" id="a-fontsize" value="20" min="10" max="80">
+    </div>
+    <div class="anno-sep"></div>
+
+    <div class="anno-group">
+      <button class="atool" onclick="annoUndo()">↩ 戻す</button>
+      <button class="atool danger" onclick="annoDeleteSelected()" id="btn-delete-sel" style="display:none">🗑 削除</button>
+      <button class="atool" onclick="annoClearAll()">✕ 全消去</button>
+    </div>
+  </div>
+
+  <!-- selected object bar -->
+  <div class="anno-sel-bar" id="anno-sel-bar" style="margin:6px 12px 0">
+    <span id="anno-sel-info">選択中のオブジェクト</span>
+    <button class="atool" style="font-size:11px;padding:3px 8px" onclick="annoMoveSelected(-1,0)">←</button>
+    <button class="atool" style="font-size:11px;padding:3px 8px" onclick="annoMoveSelected(1,0)">→</button>
+    <button class="atool" style="font-size:11px;padding:3px 8px" onclick="annoMoveSelected(0,-1)">↑</button>
+    <button class="atool" style="font-size:11px;padding:3px 8px" onclick="annoMoveSelected(0,1)">↓</button>
+    <span style="color:#666;font-size:10px">（矢印キーでも移動できます）</span>
+  </div>
+
+  <div class="anno-canvas-wrap" id="anno-canvas-wrap">
+    <canvas id="anno-canvas"></canvas>
+  </div>
+
+  <div class="anno-footer">
+    <span class="anno-hint" id="anno-hint">ツールを選んで描画してください</span>
+    <button class="anno-cancel-btn" onclick="cancelAnno()">キャンセル</button>
+    <button class="anno-save-btn" onclick="saveAnnotation()">この画像を保存</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" style="display:none"></div>
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const DEVICE_GROUPS = [
+  {label:'リーダー', items:['POWERTAG unify pro','POWERTAG unify','ヒヤリハンター']},
+  {label:'トリガーコイル', items:['BT-S1','BTA-S1','BT-M2','BT-M3','BT-L1','BTA-L1','ループコイル（埋設）','トリガー送信ボックス（小）','トリガー送信ボックス（大）']},
+  {label:'アンテナ', items:['モノポールアンテナ','壁付ダイポールアンテナ','3エレ八木アンテナ']}
+];
+const STATUS_LIST  = ['未','実施済み'];
+const ZONE_LIST    = ['','区域内','区域外'];
+const MEMO_CHECKS  = ['LFノイズあり','RFノイズあり','取付方法要確認'];
+const EXTRA_FIELDS = [
+  {key:'dimension',       label:'間口寸法'},
+  {key:'reader_pos',      label:'リーダー取付位置'},
+  {key:'antenna_pos',     label:'アンテナ取付位置'},
+  {key:'mag_range',       label:'磁界範囲（前/後/左/右/FL）※開_閉'},
+  {key:'trigger_vol',     label:'トリガーVol/同期設定'},
+  {key:'trigger_coil',    label:'トリガーコイル（埋設）'},
+  {key:'trigger_coil_pos',label:'トリガーコイル設置位置（起点、起点からの各距離、長手向き、面）'},
+  {key:'trigger_v',       label:'トリガー電圧'},
+  {key:'recv_strength',   label:'受信強度（測定起点/通過時）'},
+  {key:'noise_lf',        label:'環境ノイズLF(µG)'},
+  {key:'noise_rf',        label:'環境ノイズRF(-dBm)'},
+];
+const PHOTO_LABELS = ['引きの写真（周辺環境）','寄りの写真（設置面）'];
+const STORAGE_KEY  = 'survey_v6';
+const DATA_VERSION = 2; // データ構造バージョン（項目追加時にインクリメント）
+
+// ============================================================
+// DATA
+// ============================================================
+function defExtra() {
+  const ex = {};
+  EXTRA_FIELDS.forEach(f => ex[f.key] = '');
+  return ex;
+}
+
+function defTrg() {
+  return {
+    name:'', location:'', deviceId:'', areaId:'', workDate:'', worker:'', dimUnit:'',
+    devices:[], memo:'', area:'', zone:'',
+    photos:[{src:'',label:PHOTO_LABELS[0],objects:[]},
+            {src:'',label:PHOTO_LABELS[1],objects:[]}],
+    memo_checks:new Array(MEMO_CHECKS.length).fill(false),
+    extra:defExtra()
+  };
+}
+
+function defLoc(id, num) {
+  return {id, num,
+          name:'',        // 箇所名
+          location:'',    // 設置場所
+          deviceId:'',    // 機器ID
+          areaId:'',      // エリアID
+          workDate:'',    // 作業日時
+          worker:'',      // 作業者
+          status:'未',
+          mode:'single',  // 'single' or 'dual'
+          trg1: defTrg(),
+          trg2: defTrg(),
+  };
+}
+
+function migrateTrg(t) {
+  if (!t || typeof t !== 'object') return defTrg();
+  const result = defTrg();
+  // photos
+  if (Array.isArray(t.photos)) {
+    result.photos = t.photos.map((p, pi) => {
+      if (!p || typeof p !== 'object') return {src:'', label:PHOTO_LABELS[pi]||('写真'+(pi+1)), objects:[]};
+      const o = {
+        src:     typeof p.src === 'string' ? p.src : '',
+        label:   typeof p.label === 'string' ? p.label : (PHOTO_LABELS[pi]||('写真'+(pi+1))),
+        objects: Array.isArray(p.objects) ? p.objects : []
+      };
+      if (typeof p.pid === 'string' && p.pid) o.pid = p.pid;
+      if (typeof p.orig === 'string' && p.orig) o.orig = p.orig;
+      if (p.objW) o.objW = p.objW;
+      return o;
+    });
+  }
+  // extra
+  if (t.extra && typeof t.extra === 'object') {
+    EXTRA_FIELDS.forEach(f => {
+      result.extra[f.key] = typeof t.extra[f.key] === 'string' ? t.extra[f.key] : '';
+    });
+  }
+  // memo_checks
+  if (Array.isArray(t.memo_checks)) {
+    result.memo_checks = MEMO_CHECKS.map((_,i) => !!t.memo_checks[i]);
+  }
+  result.devices  = Array.isArray(t.devices) ? t.devices : [];
+  result.memo     = typeof t.memo === 'string' ? t.memo : '';
+  result.area     = typeof t.area === 'string' ? t.area : '';
+  result.zone     = typeof t.zone === 'string' ? t.zone : '';
+  result.name     = typeof t.name === 'string' ? t.name : '';
+  result.location = typeof t.location === 'string' ? t.location : '';
+  result.dimUnit  = typeof t.dimUnit === 'string' ? t.dimUnit : '';
+  result.deviceId = typeof t.deviceId === 'string' ? t.deviceId : '';
+  result.areaId   = typeof t.areaId === 'string' ? t.areaId : '';
+  result.workDate = typeof t.workDate === 'string' ? t.workDate : '';
+  result.worker   = typeof t.worker === 'string' ? t.worker : '';
+  return result;
+}
+
+function migratePhotos(locs) {
+  if (!Array.isArray(locs)) return;
+  locs.forEach(l => {
+    if (!l || typeof l !== 'object') return;
+    // 旧フォーマット判定：trg1がない＝旧データ
+    if (!l.trg1 || typeof l.trg1 !== 'object') {
+      // 旧データの各フィールドをtrg1へコピー
+      l.trg1 = migrateTrg({
+        photos:      l.photos,
+        extra:       l.extra,
+        memo_checks: l.memo_checks,
+        devices:     l.devices,
+        memo:        l.memo,
+        area:        l.area,
+        zone:        l.zone
+      });
+    } else {
+      l.trg1 = migrateTrg(l.trg1);
+    }
+    l.trg2 = migrateTrg(l.trg2);
+
+    // 共通フィールドの補完
+    if (!l.mode)     l.mode     = 'single';
+    if (!l.workDate) l.workDate = '';
+    if (!l.worker)   l.worker   = '';
+    if (!l.location) l.location = '';
+    if (!l.deviceId) l.deviceId = '';
+    if (!l.areaId)   l.areaId   = '';
+    if (!l.dimUnit)  l.dimUnit  = '';
+    if (!l.num)      l.num      = '';
+    if (!l.name)     l.name     = '';
+    if (!l.status)   l.status   = '未';
+
+    // 旧直下フィールドを削除
+    delete l.photos; delete l.extra; delete l.memo_checks;
+    delete l.devices; delete l.memo; delete l.area; delete l.zone;
+  });
+}
+
+// ============================================================
+// データ本体（端末内データベースに自動保存）
+// ============================================================
+function emptyData() {
+  return {version:DATA_VERSION, projectTitle:'', common:{tag:'',origin:'',worker:'',dimUnit:''}, locations:[], nextId:1};
+}
+function normalizeData(d) {
+  if (!d || typeof d !== 'object') d = emptyData();
+  if (!Array.isArray(d.locations)) d.locations = [];
+  if (!d.common || typeof d.common !== 'object') d.common = {tag:'',origin:'',worker:'',dimUnit:''};
+  if (typeof d.projectTitle !== 'string') d.projectTitle = '';
+  migratePhotos(d.locations);
+  const maxId = d.locations.reduce((m,l)=>Math.max(m, Number(l.id)||0), 0);
+  d.nextId = Math.max(Number(d.nextId)||1, maxId+1);
+  return checkVersion(d);
+}
+
+// バージョンチェック・マイグレーション
+function checkVersion(d) {
+  if (Array.isArray(d.locations)) {
+    const needsMigration = d.locations.some(l => l && !l.trg1);
+    if (needsMigration) migratePhotos(d.locations);
+  }
+  d.version = DATA_VERSION;
+  return d;
+}
+
+let data = emptyData();
+let currentProjectId = null;
+let currentId = null;
+let activeTab = 'list';
+let listScrollY = 0; // 一覧のスクロール位置を記憶
+
+// 変更があったら呼ぶ：0.5秒後に端末内へ自動保存 → その後ドライブへ自動送信
+function persist() {
+  if (!currentProjectId) return;
+  Store.scheduleSave();
+}
+
+function showToast(msg,ms=2000) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block';
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(()=>t.style.display='none',ms);
+}
+
+
+// ============================================================
+// HEADER / COMMON
+// ============================================================
+function saveProjectTitle() { data.projectTitle=document.getElementById('project-title').value; persist(); }
+function saveCommon() {
+  data.common.tag    = document.getElementById('common-tag').value;
+  data.common.origin = document.getElementById('common-origin').value;
+  data.common.worker  = document.getElementById('common-worker').value;
+  data.common.dimUnit = document.getElementById('common-dimUnit').value;
+  persist();
+}
+function initHeaderInputs() {
+  document.getElementById('project-title').value   = data.projectTitle||'';
+  document.getElementById('common-tag').value      = data.common?.tag||'';
+  document.getElementById('common-origin').value   = data.common?.origin||'';
+  document.getElementById('common-worker').value   = data.common?.worker||'';
+  document.getElementById('common-dimUnit').value  = data.common?.dimUnit||'';
+}
+
+function getProgress() {
+  const done=data.locations.filter(l=>l.status==='実施済み').length;
+  return {done, total:data.locations.length};
+}
+function updateHeader() {
+  const {done,total}=getProgress();
+  document.getElementById('progress-text').textContent=`調査済 ${done} / ${total} 件`;
+  document.getElementById('progress-fill').style.width=total?`${Math.round(done/total*100)}%`:'0%';
+}
+
+function switchTab(tab) {
+  activeTab=tab;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['list','summary'][i]===tab));
+  document.getElementById('tab-list').style.display=tab==='list'?'block':'none';
+  document.getElementById('tab-summary').style.display=tab==='summary'?'block':'none';
+  if(tab==='summary') renderSummary();
+}
+
+// ============================================================
+// LIST / SUMMARY
+// ============================================================
+function renderList() {
+  updateHeader();
+  const el=document.getElementById('location-list');
+  if(!data.locations.length){el.innerHTML='<p style="font-size:13px;color:#999;padding:10px 0">間口が登録されていません。</p>';return;}
+  el.innerHTML=data.locations.map(l=>`
+    <div class="list-row" onclick="showDetail(${l.id})">
+      <span class="list-num">${esc(l.num)}</span>
+      <div style="flex:1">
+        <div class="list-name">${esc(l.name||'（名称未設定）')}</div>
+        <div class="list-sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          ${(()=>{const devs=[...(l.trg1?.devices||[]),...(l.trg2?.devices||[])];return devs.length?`<span style="color:#0F6E56;font-weight:500">✔ ${devs.join('・')}</span>`:`<span style="color:#aaa">機器未登録</span>`;})()}
+          <span style="color:#d0d0cb">|</span>
+          ${(()=>{const hasPh=['trg1','trg2'].some(tk=>l[tk]&&(l[tk].photos||[]).some(p=>p.src));return hasPh?'<span style="color:#185FA5">📷 写真あり</span>':'<span style="color:#aaa">📷 写真未登録</span>';})()}
+        </div>
+      </div>
+      <span class="status-badge st-${l.status}">${l.status}</span>
+    </div>`).join('');
+}
+
+function renderSummary() {
+  const {done,total}=getProgress();
+  document.getElementById('summary-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">総間口数</div><div class="metric-value">${total}</div></div>
+    <div class="metric"><div class="metric-label">実施済み</div><div class="metric-value" style="color:#1D9E75">${done}</div></div>
+    <div class="metric"><div class="metric-label">未実施</div><div class="metric-value" style="color:#888">${total-done}</div></div>`;
+  document.getElementById('summary-table').innerHTML=`
+    <div style="font-size:11px;font-weight:600;color:#888;padding:0 0 6px;border-bottom:1px solid #e0e0db;margin-bottom:6px">全間口一覧</div>
+    ${data.locations.map(l=>`
+    <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0ec;font-size:12px;align-items:center">
+      <span style="min-width:56px;font-weight:600">${l.num}</span>
+      <span style="flex:1">${l.name||'—'}</span>
+      <span style="min-width:56px;color:#888;font-size:11px">${l.zone||'—'}</span>
+      <span style="min-width:80px;color:#888;font-size:11px">${l.location||'—'}</span>
+      <span style="min-width:100px;color:#888;font-size:11px">${(l.trg1?.devices||[])[0]||'—'}${((l.trg1?.devices||[]).length+(l.trg2?.devices||[]).length)>1?' 他':''}</span>
+      <span class="status-badge st-${l.status}">${l.status}</span>
+    </div>`).join('')}`;
+  const devCount={};
+  data.locations.forEach(l=>[...(l.trg1?.devices||[]),...(l.trg2?.devices||[])].forEach(d=>devCount[d]=(devCount[d]||0)+1));
+  document.getElementById('device-breakdown').innerHTML=`
+    <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:8px">使用機器 集計</div>
+    ${Object.entries(devCount).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0ec;font-size:13px">
+      <span>${d}</span><span style="font-weight:600">${c} 箇所</span>
+    </div>`).join('')||'<p style="font-size:13px;color:#aaa">機器未選択</p>'}`;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function addLocation() {
+  const id=data.nextId++;
+  const num=`M2-${String(data.locations.length+1).padStart(2,'0')}`;
+  const loc=defLoc(id,num);
+  loc.worker=data.common?.worker||'';
+  data.locations.push(loc); persist(); showDetail(id);
+}
+function confirmBack() { flushDetailFields(); if (curState.v === 'detail') history.back(); else showMain(); }
+
+function showMain(fromPop) {
+  flushDetailFields();
+  document.getElementById('main-view').style.display='block';
+  document.getElementById('detail-view').style.display='none';
+  currentId=null; renderList();
+  setLast({projectId:currentProjectId});
+  setTimeout(()=>window.scrollTo(0, listScrollY), 50); // 一覧の元の位置に戻す
+}
+function showDetail(id, fromPop) {
+  flushDetailFields();
+  if (currentId === null) listScrollY = window.scrollY; // 一覧のスクロール位置を記憶
+  currentId=id;
+  detailDirty=false;
+  document.getElementById('main-view').style.display='none';
+  document.getElementById('detail-view').style.display='block';
+  window.scrollTo(0,0);
+  renderDetail();
+  setLast({projectId:currentProjectId, locId:id});
+  if (!fromPop) pushState({v:'detail', id});
+}
+
+
+// ============================================================
+// DETAIL
+// ============================================================
+// TRGパネルのHTMLを生成
+function renderTrgPanel(l, trgKey) {
+  const t = l[trgKey] || defTrg();
+  const deviceGroupsHtml = DEVICE_GROUPS.map(g=>`
+    <div class="device-group">
+      <div class="device-group-label" style="color:#444;font-weight:700">${g.label}</div>
+      <div class="device-chips">
+        ${g.items.map(d=>`<div class="device-chip${(t.devices||[]).includes(d)?' selected':''}" onclick="toggleDevice('${trgKey}','${d}')">${d}</div>`).join('')}
+      </div>
+    </div>`).join('');
+  const memoChecksHtml = MEMO_CHECKS.map((c,i)=>`
+    <label class="memo-check">
+      <input type="checkbox" id="${trgKey}-mc${i}"${(t.memo_checks||[])[i]?' checked':''} onchange="updateMemoCheck('${trgKey}',${i},this.checked)">
+      ${c}
+    </label>`).join('');
+  const photos = t.photos || [];
+  const photosHtml = photos.map((p,i)=>`
+    <div class="photo-card" data-trg="${trgKey}" data-slot="${i}"
+      ondragover="event.preventDefault();this.style.outline='2px solid #1D9E75'"
+      ondragleave="this.style.outline=''"
+      ondrop="handlePhotoDrop(event,'${trgKey}',${i});this.style.outline=''">
+      <div class="photo-card-header">
+        <span class="photo-card-label">${p.label||('写真 '+(i+1))}</span>
+        <div class="photo-card-actions">
+          ${p.src
+            ?`<button class="photo-btn" onclick="openAnnoModal('${trgKey}',${i})">&#x270F; 編集</button>
+              <button class="photo-btn" onclick="triggerPhotoCamera('${trgKey}',${i})">&#x2191; 差替</button>
+              <button class="photo-btn" style="color:#a00" onclick="removePhoto('${trgKey}',${i})">&#x2715;</button>`
+            :`<div style="display:flex;gap:4px">
+                <button class="photo-btn" onclick="triggerPhotoCamera('${trgKey}',${i})">&#x1F4F7; 撮影</button>
+                <button class="photo-btn" onclick="triggerPhotoFile('${trgKey}',${i})">&#x1F4C2; ファイル</button>
+              </div>`}
+        </div>
+      </div>
+      ${p.src
+        ?`<div class="photo-preview" onclick="openAnnoModal('${trgKey}',${i})">
+            <img src="${p.src}">
+            <span class="photo-preview-label">クリックで編集</span>
+          </div>`
+        :`<div class="photo-empty" onclick="triggerPhotoCamera('${trgKey}',${i})">クリックして画像を選択</div>`}
+    </div>`).join('');
+  const addBtn = photos.length < 6
+    ? `<button class="btn" style="width:100%;margin-top:4px" onclick="addPhotoSlot('${trgKey}')">&#xFF0B; 写真スロットを追加</button>` : '';
+  const extraLeft  = EXTRA_FIELDS.slice(0,6).map(f=>`<div><div class="field-label" style="color:#333;font-weight:600">${f.label}</div><input type="text" id="${trgKey}-ex-${f.key}" value="${esc((t.extra||{})[f.key]||'')}"></div>`).join('');
+  const extraRight = EXTRA_FIELDS.slice(6).map(f=>`<div><div class="field-label" style="color:#333;font-weight:600">${f.label}</div><input type="text" id="${trgKey}-ex-${f.key}" value="${esc((t.extra||{})[f.key]||'')}"></div>`).join('');
+  return `
+    <div class="card">
+      <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">設置場所</div><input type="text" id="${trgKey}-location" value="${esc(t.location||l.location||'')}" placeholder="例：北壁・天井付近"></div>
+      <div class="grid2" style="margin-bottom:10px">
+        <div><div class="field-label" style="color:#333;font-weight:600">エリアID</div><input type="text" id="${trgKey}-areaId" value="${esc(t.areaId||l.areaId||'')}"></div>
+        <div><div class="field-label" style="color:#333;font-weight:600">エリア/区域名</div><input type="text" id="${trgKey}-area" value="${esc(t.area||'')}" placeholder="例：A棟"></div>
+      </div>
+      <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">管理外区分</div>
+        <select id="${trgKey}-zone">${ZONE_LIST.map(z=>`<option value="${z}"${t.zone===z?' selected':''}>${z||'—'}</option>`).join('')}</select>
+      </div>
+      <div class="grid2" style="margin-bottom:10px">
+        <div><div class="field-label" style="color:#333;font-weight:600">作業日時</div><input type="text" id="${trgKey}-workDate" value="${esc(t.workDate||l.workDate||'')}" placeholder="例：2026-05-01 10:30"></div>
+        <div><div class="field-label" style="color:#333;font-weight:600">作業者</div><input type="text" id="${trgKey}-worker" value="${esc(t.worker||l.worker||data.common?.worker||'')}" placeholder=""></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">使用機器（複数選択可）</div>
+      ${deviceGroupsHtml}
+    </div>
+    <div class="card">
+      <div class="section-title">写真・図面</div>
+      ${photosHtml}
+      ${addBtn}
+    </div>
+    <div class="card">
+      <div class="section-title">現地メモ</div>
+      <div class="memo-checks">${memoChecksHtml}</div>
+      <textarea id="${trgKey}-memo" placeholder="その他メモ（取付高さ・ケーブル長・電源位置など）">${esc(t.memo||'')}</textarea>
+    </div>
+    <div class="card">
+      <div class="section-title">計測・設置情報</div>
+      <div style="margin-bottom:8px">
+        <div class="field-label" style="color:#333;font-weight:600">寸法単位<span style="font-size:10px;color:#aaa;font-weight:400;margin-left:6px">空欄の場合は共通値（${esc(data.common?.dimUnit||'未設定')}）を使用</span></div>
+        <input type="text" id="${trgKey}-dimUnit" value="${esc(t.dimUnit||'')}" placeholder="${esc(data.common?.dimUnit||'例：mm')}">
+      </div>
+      <div class="grid2">
+        <div style="display:flex;flex-direction:column;gap:8px">${extraLeft}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">${extraRight}</div>
+      </div>
+    </div>`;
+}
+
+let activeTrg = 'trg1';
+
+// TRGタブのパネルのみ再描画（activeTrgを変えずに）
+function refreshTrgPanel(l, trgKey) {
+  const panelEl = document.getElementById(trgKey+'-panel');
+  if(!panelEl) return;
+  // 共通項目を保存
+  saveCommonFields(l);
+  // TRG個別項目を保存
+  saveTrg(l, trgKey);
+  // パネルのみ再描画
+  panelEl.innerHTML = renderTrgPanel(l, trgKey);
+}
+
+// 共通カードの入力値をdataに反映
+function saveCommonFields(l) {
+  const g = id => { const el=document.getElementById(id); return el?el.value:null; };
+  if(g('f-num')!==null)      l.num      = g('f-num');
+  if(g('f-status')!==null)   l.status   = g('f-status');
+  if(g('f-name')!==null)     l.name     = g('f-name');
+  if(g('f-deviceId')!==null) l.deviceId = g('f-deviceId');
+
+  const modeEl = document.getElementById('f-mode');
+  if(modeEl) l.mode = modeEl.value;
+}
+
+function switchTrg(trgKey) {
+  activeTrg = trgKey;
+  document.querySelectorAll('.trg-tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.trg === trgKey);
+    el.style.fontWeight = el.dataset.trg === trgKey ? '700' : '';
+    el.style.color = el.dataset.trg === trgKey ? '#0F6E56' : '';
+    el.style.borderColor = el.dataset.trg === trgKey ? '#1D9E75' : '';
+  });
+  const p1 = document.getElementById('trg1-panel');
+  const p2 = document.getElementById('trg2-panel');
+  if(p1) p1.style.display = trgKey==='trg1' ? 'block' : 'none';
+  if(p2) p2.style.display = trgKey==='trg2' ? 'block' : 'none';
+}
+
+function onModeChange(mode) {
+  const l = data.locations.find(x => x.id === currentId);
+  if(!l) return;
+  saveCommonFields(l);
+  saveTrg(l, 'trg1');
+  saveTrg(l, 'trg2');
+  l.mode = mode;
+  persist();
+  renderDetail();
+}
+
+function renderDetail() {
+  const l=data.locations.find(x=>x.id===currentId);
+  if(!l) return;
+  activeTrg='trg1';
+  const isDual = l.mode==='dual';
+  const modeOptions = ['single','dual'].map(m=>`<option value="${m}"${l.mode===m?' selected':''}>${m==='single'?'シングルトリガー':'２トリガー'}</option>`).join('');
+  const trg1Html = renderTrgPanel(l,'trg1');
+  const trg2Html = isDual ? renderTrgPanel(l,'trg2') : '';
+  const trgTabsHtml = isDual ? `
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <div class="trg-tab tab active" data-trg="trg1" onclick="switchTrg('trg1')" style="font-weight:700;color:#0F6E56;border-color:#1D9E75">TRG1</div>
+      <div class="trg-tab tab" data-trg="trg2" onclick="switchTrg('trg2')">TRG2</div>
+    </div>` : '';
+
+  document.getElementById('detail-content').innerHTML=`
+    <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="loadPhoto(this)">
+    <input type="file" id="photo-input-file" accept="image/*" style="display:none" onchange="loadPhoto(this)">
+    <div class="card">
+      <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">構成タイプ</div>
+        <select id="f-mode" onchange="onModeChange(this.value)">${modeOptions}</select></div>
+      <div class="grid2" style="margin-bottom:10px">
+        <div><div class="field-label" style="color:#333;font-weight:600">箇所NO</div><input type="text" id="f-num" value="${esc(l.num)}"></div>
+        <div><div class="field-label" style="color:#333;font-weight:600">ステータス</div>
+          <select id="f-status">${STATUS_LIST.map(s=>`<option${l.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">箇所名</div><input type="text" id="f-name" value="${esc(l.name)}" placeholder="例：E1棟 1F出入口"></div>
+      <div style="margin-bottom:0"><div class="field-label" style="color:#333;font-weight:600">機器ID</div><input type="text" id="f-deviceId" value="${esc(l.deviceId||'')}" placeholder="例：1"></div>
+    </div>
+    ${trgTabsHtml}
+    <div id="trg1-panel">${trg1Html}</div>
+    <div id="trg2-panel" style="display:none">${trg2Html}</div>
+    <div class="action-row">
+      <button class="save-btn" onclick="saveDetail()">保存</button>
+    </div>
+    <div style="text-align:right;margin-top:16px;padding-top:12px;border-top:1px solid #f0f0ec">
+      <button onclick="deleteLocation()" style="font-size:11px;color:#bbb;background:none;border:none;cursor:pointer;padding:4px 8px;text-decoration:underline">この間口を削除する</button>
+    </div>`;
+}
+
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+let photoSlot=0;
+let photoTrgKey='trg1';
+function triggerPhotoCamera(trgKey,slot){flushAll();photoTrgKey=trgKey;photoSlot=slot;document.getElementById('photo-input').click();}
+function triggerPhotoFile(trgKey,slot){flushAll();photoTrgKey=trgKey;photoSlot=slot;document.getElementById('photo-input-file').click();}
+function loadPhoto(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    compressImage(e.target.result, 800, 0.65, compressed=>{
+      const l=data.locations.find(x=>x.id===currentId);
+      if(l&&l[photoTrgKey]){
+        const t=l[photoTrgKey];
+        if(!t.photos)t.photos=[];
+        if(!t.photos[photoSlot])t.photos[photoSlot]={src:'',label:'写真 '+(photoSlot+1),objects:[]};
+        t.photos[photoSlot].src=compressed;
+        t.photos[photoSlot].pid=newPid(); delete t.photos[photoSlot].orig; delete t.photos[photoSlot].objW;
+        t.photos[photoSlot].objects=[];
+        persist(); refreshTrgPanel(l,photoTrgKey);
+      }
+    });
+  };
+  reader.readAsDataURL(file); input.value='';
+}
+
+// ドラッグ&ドロップで写真を読み込む
+function handlePhotoDrop(event, trgKey, slot) {
+  event.preventDefault();
+  const file = event.dataTransfer.files[0];
+  if(!file || !file.type.startsWith('image/')) { showToast('画像ファイルをドロップしてください'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    compressImage(e.target.result, 800, 0.65, compressed => {
+      const l = data.locations.find(x => x.id === currentId);
+      if(l && l[trgKey]) {
+        const t = l[trgKey];
+        if(!t.photos) t.photos = [];
+        if(!t.photos[slot]) t.photos[slot] = {src:'', label:'写真 '+(slot+1), objects:[]};
+        t.photos[slot].src = compressed;
+        t.photos[slot].pid = newPid(); delete t.photos[slot].orig; delete t.photos[slot].objW;
+        t.photos[slot].objects = [];
+        persist(); refreshTrgPanel(l, trgKey);
+      }
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+// 画像圧縮：長辺maxPx以内・品質qualityでJPEG変換
+function compressImage(dataUrl, maxPx, quality, callback){
+  const img=new Image();
+  img.onload=()=>{
+    let w=img.width, h=img.height;
+    if(w>maxPx||h>maxPx){
+      if(w>=h){h=Math.round(h*maxPx/w);w=maxPx;}
+      else{w=Math.round(w*maxPx/h);h=maxPx;}
+    }
+    const canvas=document.createElement('canvas');
+    canvas.width=w; canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(img,0,0,w,h);
+    callback(canvas.toDataURL('image/jpeg',quality));
+  };
+  img.src=dataUrl;
+}
+function removePhoto(trgKey,slot){
+  if(!confirm('この写真を削除しますか？'))return;
+  const l=data.locations.find(x=>x.id===currentId);
+  if(l&&l[trgKey]){const t=l[trgKey];if(t.photos&&t.photos[slot]){t.photos[slot]={src:'',label:t.photos[slot].label,objects:[]};persist();refreshTrgPanel(l,trgKey);}}
+}
+function addPhotoSlot(trgKey){
+  const l=data.locations.find(x=>x.id===currentId);
+  if(!l||!l[trgKey])return;
+  const t=l[trgKey];
+  const i=(t.photos||[]).length;
+  if(!t.photos)t.photos=[];
+  t.photos.push({src:'',label:'写真 '+(i+1),objects:[]});
+  persist();refreshTrgPanel(l,trgKey);
+}
+function toggleDevice(trgKey,d){
+  const l=data.locations.find(x=>x.id===currentId);
+  if(!l||!l[trgKey])return;
+  const t=l[trgKey];
+  const i=(t.devices||[]).indexOf(d);
+  if(i>=0)t.devices.splice(i,1);else{if(!t.devices)t.devices=[];t.devices.push(d);}
+  refreshTrgPanel(l,trgKey);
+  persist();
+}
+function updateMemoCheck(trgKey,i,v){
+  const l=data.locations.find(x=>x.id===currentId);
+  if(l&&l[trgKey]){if(!l[trgKey].memo_checks)l[trgKey].memo_checks=new Array(MEMO_CHECKS.length).fill(false);l[trgKey].memo_checks[i]=v;persist();}
+}
+function saveTrg(l, trgKey) {
+  if(!l[trgKey]) l[trgKey]=defTrg();
+  const t=l[trgKey];
+  const g=(id)=>{const el=document.getElementById(id);return el?el.value:null;};
+  if(g(trgKey+'-location')!==null) t.location = g(trgKey+'-location');
+  if(g(trgKey+'-areaId')!==null)   t.areaId   = g(trgKey+'-areaId');
+  if(g(trgKey+'-area')!==null)     t.area     = g(trgKey+'-area');
+  const zoneEl=document.getElementById(trgKey+'-zone');
+  if(zoneEl) t.zone = zoneEl.value;
+  if(g(trgKey+'-worker')!==null)   t.worker   = g(trgKey+'-worker');
+  // 作業日時：初回のみ自動入力
+  const wdEl = document.getElementById(trgKey+'-workDate');
+  if(wdEl){
+    if(wdEl.value){t.workDate=wdEl.value;}
+    else if(!t.workDate){const now=new Date();const pad=n=>String(n).padStart(2,'0');t.workDate=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;wdEl.value=t.workDate;}
+  }
+  if(g(trgKey+'-dimUnit')!==null) t.dimUnit = g(trgKey+'-dimUnit');
+  const memoEl=document.getElementById(trgKey+'-memo');
+  if(memoEl) t.memo=memoEl.value;
+  EXTRA_FIELDS.forEach(f=>{const el=document.getElementById(trgKey+'-ex-'+f.key);if(el)t.extra[f.key]=el.value;});
+}
+
+function saveDetail(){
+  const l=data.locations.find(x=>x.id===currentId);
+  if(l){
+    saveCommonFields(l);
+    saveTrg(l,'trg1');
+    if(l.mode==='dual') saveTrg(l,'trg2');
+  }
+  persist();Store.saveNow();showToast('保存しました（入力は自動でも保存されます）', 2000);
+}
+function deleteLocation(){
+  const l=data.locations.find(x=>x.id===currentId);
+  const name=l?`「${l.num} ${l.name||'名称未設定'}」`:'この間口';
+  if(!confirm(`${name}を削除しますか？`))return;
+  if(!confirm(`本当に削除しますか？
+この操作は元に戻せません。`))return;
+  data.locations=data.locations.filter(x=>x.id!==currentId);
+  persist();flushAll();
+  if(curState.v==='detail') history.back(); else showMain();
+}
+
+
+// ============================================================
+// IMPORT / EXPORT
+// ============================================================
+function showImportModal(){document.getElementById('modal-import').classList.add('active');}
+function hideImportModal(){
+  document.getElementById('modal-import').classList.remove('active');
+  const nameEl=document.getElementById('csv-file-name');
+  if(nameEl) nameEl.textContent='ファイル未選択';
+}
+function loadCSVFile(input){
+  const file = input.files[0];
+  if(!file) return;
+  const nameEl = document.getElementById('csv-file-name');
+  if(nameEl) nameEl.textContent = '読み込み中... ' + file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const bytes = new Uint8Array(e.target.result);
+    // BOM確認（EF BB BF = UTF-8 BOM）
+    let text;
+    if(bytes[0]===0xEF && bytes[1]===0xBB && bytes[2]===0xBF){
+      text = new TextDecoder('utf-8').decode(bytes);
+    } else {
+      // UTF-8で試みて失敗文字があればShift-JISにフォールバック
+      const utf8 = new TextDecoder('utf-8').decode(bytes);
+      text = utf8.includes('�') ? new TextDecoder('shift-jis').decode(bytes) : utf8;
+    }
+    document.getElementById('csv-input').value = text;
+    if(nameEl) nameEl.textContent = '✓ ' + file.name + ' を読み込みました';
+  };
+  reader.readAsArrayBuffer(file);
+  input.value = '';
+}
+
+function importCSV(){
+  const raw=document.getElementById('csv-input').value.trim();
+  if(!raw){showToast('CSVデータがありません');return;}
+  const modeEl=document.querySelector('input[name="import-mode"]:checked');
+  const mode=modeEl?modeEl.value:'merge';
+  const lines=raw.split('\n').map(l=>l.trim()).filter(l=>l);
+  let updated=0, added=0;
+  lines.forEach((line,idx)=>{
+    if(idx===0&&/^(箇所NO|番号|No|NO|no)/i.test(line.trim()))return;
+    const cols=line.split(',').map(c=>c.trim().replace(/^"|"$/g,''));
+    if(cols.length<2)return;
+    const num=cols[0]||'';
+    if(mode==='merge'&&num){
+      // 箇所NOが一致する既存レコードを探す
+      const existing=data.locations.find(l=>l.num===num);
+      if(existing){
+        // テキストフィールドのみ更新。写真・アノテーション・memo_checksは保持
+        existing.name     = cols[1]||existing.name;
+        existing.location = cols[2]||existing.location||'';
+        existing.deviceId = cols[3]||existing.deviceId||'';
+        existing.areaId   = cols[4]||existing.areaId||'';
+        existing.area     = cols[5]||existing.area;
+        existing.zone     = cols[6]||existing.zone;
+        if(cols[7]) existing.devices = cols[7].split('・').map(s=>s.trim()).filter(Boolean);
+        if(cols[8]) existing.status  = cols[8];
+        existing.memo     = cols[9]!==undefined?cols[9]:existing.memo;
+        // extra fields (col 10+)
+        EXTRA_FIELDS.forEach((f,i)=>{if(cols[10+i]!==undefined&&cols[10+i]!=='')existing.extra[f.key]=cols[10+i];});
+        updated++;
+        return;
+      }
+    }
+    // 新規追加
+    const id=data.nextId++;
+    const devices=cols[7]?cols[7].split('・').map(s=>s.trim()).filter(Boolean):[];
+    const loc=Object.assign(defLoc(id,num||`M2-${String(data.locations.length+1).padStart(2,'0')}`),
+      {name:cols[1]||'',location:cols[2]||'',deviceId:cols[3]||'',areaId:cols[4]||'',
+       area:cols[5]||'',zone:cols[6]||'',devices,status:cols[8]||'未',memo:cols[9]||''});
+    EXTRA_FIELDS.forEach((f,i)=>{if(cols[10+i])loc.extra[f.key]=cols[10+i];});
+    data.locations.push(loc);
+    added++;
+  });
+  persist();hideImportModal();document.getElementById('csv-input').value='';
+  const nameEl=document.getElementById('csv-file-name');
+  if(nameEl)nameEl.textContent='ファイル未選択';
+  renderList();
+  const msg=mode==='merge'
+    ?`更新 ${updated} 件、新規追加 ${added} 件`
+    :`${added} 件を追記しました`;
+  showToast(msg,2500);
+}
+function exportCSV(){
+  const header='箇所NO,箇所名,設置場所,機器ID,エリアID,エリア/区域名,管理外区分,使用機器,ステータス,備考,'+EXTRA_FIELDS.map(f=>f.label).join(',');
+  const rows=data.locations.map(l=>{
+    const base=[l.num,l.name,l.location||'',l.deviceId||'',l.areaId||'',l.area,l.zone,[...(l.trg1?.devices||[]),...(l.trg2?.devices||[])].join('・'),l.status,l.trg1?.memo||''];
+    const ex=EXTRA_FIELDS.map(f=>l.trg1?.extra?.[f.key]||'');
+    return[...base,...ex].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  const csv='\uFEFF'+[header,...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=(data.projectTitle||'MATRIX機器検知箇所資料')+'.csv';a.click();
+  URL.revokeObjectURL(url);showToast('CSVをエクスポートしました');
+}
+function exportJSON(){
+  data.version = DATA_VERSION; // 書き出し時にバージョンを確実に付与
+  const filename=(data.projectTitle||'MATRIX機器検知箇所資料')+'_backup.json';
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+  URL.revokeObjectURL(url);showToast('バックアップを保存しました（写真・編集内容含む）');
+}
+function importJSON(input){
+  const file=input.files[0];if(!file)return;
+  if(!confirm('「'+file.name+'」を読み込みます。\nこの案件の現在のデータはすべて上書きされます。よろしいですか？')){input.value='';return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      // UTF-8 BOM対応
+      let text=e.target.result;
+      if(typeof text!=='string'){
+        const bytes=new Uint8Array(text);
+        text=new TextDecoder('utf-8').decode(bytes);
+      }
+      // BOM除去
+      if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+      const parsed=JSON.parse(text);
+      // locations がなくてもprojectTitleがあれば有効なデータとして扱う
+      if(!parsed||typeof parsed!=='object')throw new Error('JSONの形式が正しくありません');
+      if(!parsed.locations)parsed.locations=[];
+      if(!Array.isArray(parsed.locations))throw new Error('locationsが配列ではありません');
+      if(!parsed.common)parsed.common={tag:'',origin:'',worker:''};
+      if(!parsed.nextId)parsed.nextId=(parsed.locations.length||0)+1;
+      data=normalizeData(parsed);
+      resetPids(data);
+      persist();initHeaderInputs();renderList();
+      showToast('読み込みました（'+data.locations.length+' 件）', 3000);
+    }catch(err){
+      alert('読み込みに失敗しました。\nエラー内容：'+err.message+'\n\nファイルが正しいJSONバックアップか確認してください。');
+    }
+    input.value='';
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+// ============================================================
+// PDF EXPORT
+// ============================================================
+function exportPDF(){
+  // flatten annotations onto a canvas and export as image
+  // 写真は書き込み反映済みの保存画像をそのまま使う（再圧縮で容量を増やさない）
+  const renderPhotoForPDF=(photo,cb)=>{ cb(photo.src||null); };
+
+  // collect all photos first
+  const allPhotos=[];
+  data.locations.forEach(l=>{
+    ['trg1','trg2'].forEach(tk=>{if(l[tk])(l[tk].photos||[]).forEach(p=>allPhotos.push(p));});
+  });
+  let processed=0;
+  const rendered=new Map();
+  if(!allPhotos.length){buildPDF(rendered);return;}
+  allPhotos.forEach((p,i)=>{
+    renderPhotoForPDF(p,dataUrl=>{
+      rendered.set(p,dataUrl);
+      processed++;
+      if(processed===allPhotos.length)buildPDF(rendered);
+    });
+  });
+}
+
+function buildPDF(rendered){
+  const w=window.open('','_blank','width=1050,height=820');
+  if(!w){alert('PDF用の画面を開けませんでした。ブラウザのポップアップ許可を確認してください。');return;}
+  const now=new Date().toLocaleDateString('ja-JP');
+  const {done,total}=getProgress();
+  const title=data.projectTitle||'機器設置箇所確定資料';
+  const cTag     = data.common?.tag||'—';
+  const cOrigin  = data.common?.origin||'—';
+  const cDimUnit = data.common?.dimUnit||'—';
+
+  let html=`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${title}</title><style>
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,Arial,sans-serif;font-size:11px;color:#222;padding:20px 24px}
+    h1{font-size:17px;font-weight:700;margin-bottom:3px}.meta{font-size:11px;color:#555;margin-bottom:6px}
+    .common-row{font-size:11px;background:#f2f9f5;border:1px solid #9FE1CB;border-radius:4px;padding:5px 10px;margin-bottom:14px;display:flex;gap:20px}
+    .sep{border-bottom:2px solid #333;margin-bottom:14px}
+    table{width:100%;border-collapse:collapse;margin-bottom:24px;font-size:11px}
+    th{background:#f2f2ee;font-weight:700;padding:6px 8px;text-align:left;border:1px solid #ccc}
+    td{padding:6px 8px;border:1px solid #ddd;vertical-align:top}
+    .page-break{page-break-before:always}
+    .detail-block{border:1px solid #ccc;border-radius:6px;padding:14px;margin-bottom:16px;page-break-inside:avoid}
+    .detail-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #eee}
+    .detail-title{font-size:14px;font-weight:700}
+    .badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600}
+    .st-未{background:#eee;color:#666}.st-実施済み{background:#EAF3DE;color:#3B6D11}
+    .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+    .info-grid-wide{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+    .info-cell{background:#f9f9f7;padding:6px 8px;border-radius:4px}
+    .info-label{font-size:9px;color:#888;margin-bottom:2px}.info-value{font-size:11px;font-weight:600}
+    .dg-label{font-size:9px;font-weight:700;color:#555;margin:6px 0 3px}
+    .chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+    .chip{background:#E1F5EE;color:#0F6E56;border:1px solid #9FE1CB;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:500}
+    .extra-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+    .extra-cell{background:#f9f9f7;padding:5px 8px;border-radius:4px}
+    .extra-label{font-size:9px;color:#888;margin-bottom:1px}.extra-value{font-size:11px}
+    .mc-row{display:flex;gap:12px;margin-bottom:7px;font-size:10px}
+    .photo-grid{display:grid;gap:10px;margin-top:10px}
+    .photo-box{border:1px solid #ccc;border-radius:4px;overflow:hidden}
+    .photo-box img{width:100%;display:block;max-height:200px;object-fit:contain;background:#f5f5f5}
+    .photo-box-label{font-size:10px;color:#888;padding:3px 6px;background:#f9f9f7;border-bottom:1px solid #eee}
+    .photo-empty{height:70px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#bbb;background:#fafafa}
+    .memo-box{background:#f9f9f7;padding:8px;border-radius:4px;min-height:24px;font-size:11px;white-space:pre-wrap}
+    @media print{body{padding:10px}.detail-block{break-inside:avoid}}
+  </style></head><body>`;
+
+  html+=`<h1>${title}</h1>
+  <div class="meta">作成日：${now}　調査進捗：実施済み ${done} / ${total} 件</div>
+  <div class="sep"></div>
+  <div class="common-row"><span><strong>使用タグ：</strong>${cTag}</span><span><strong>測定起点：</strong>${cOrigin}</span></div>
+  <table><thead><tr><th>箇所NO</th><th>箇所名</th><th>設置場所</th><th>機器ID</th><th>エリアID</th><th>エリア/区域名</th><th>管理外区分</th><th>使用機器</th><th>状態</th></tr></thead><tbody>
+  ${data.locations.map(l=>{
+    const isDual = l.mode==='dual';
+    const trg1Row = `<tr>
+      <td>${l.num}${isDual?' <span style="font-size:10px;font-weight:700;color:#0F6E56;background:#EAF3DE;padding:1px 5px;border-radius:3px">TRG1</span>':''}</td>
+      <td>${l.name||'—'}</td>
+      <td>${l.trg1?.location||l.location||'—'}</td>
+      <td>${l.deviceId||'—'}</td>
+      <td>${l.trg1?.areaId||l.areaId||'—'}</td>
+      <td>${l.trg1?.area||'—'}</td>
+      <td>${l.trg1?.zone||'—'}</td>
+      <td>${(l.trg1?.devices||[]).join(', ')||'—'}</td>
+      <td><span class="badge st-${l.status}">${l.status}</span></td>
+    </tr>`;
+    if(!isDual) return trg1Row;
+    const trg2Row = `<tr style="background:#f9fff7">
+      <td>${l.num} <span style="font-size:10px;font-weight:700;color:#185FA5;background:#E6F1FB;padding:1px 5px;border-radius:3px">TRG2</span></td>
+      <td>${l.name||'—'}</td>
+      <td>${l.trg2?.location||'—'}</td>
+      <td>${l.deviceId||'—'}</td>
+      <td>${l.trg2?.areaId||l.areaId||'—'}</td>
+      <td>${l.trg2?.area||'—'}</td>
+      <td>${l.trg2?.zone||'—'}</td>
+      <td>${(l.trg2?.devices||[]).join(', ')||'—'}</td>
+      <td><span class="badge st-${l.status}">${l.status}</span></td>
+    </tr>`;
+    return trg1Row + trg2Row;
+  }).join('')}
+  </tbody></table><div class="page-break"></div>`;
+
+  data.locations.forEach(l=>{
+    const trgKeys = l.mode==='dual' ? ['trg1','trg2'] : ['trg1'];
+    const trgLabels = {'trg1':'TRG1','trg2':'TRG2'};
+    let trgBlocksHtml='';
+    trgKeys.forEach(tk=>{
+      const t=l[tk]||{};
+      const dg=DEVICE_GROUPS.map(g=>{const s=g.items.filter(d=>(t.devices||[]).includes(d));if(!s.length)return'';return`<div class="dg-label">${g.label}</div><div class="chips">${s.map(d=>`<span class="chip">${d}</span>`).join('')}</div>`;}).join('');
+      const xc=EXTRA_FIELDS.map(f=>`<div class="extra-cell"><div class="extra-label">${f.label}</div><div class="extra-value">${(t.extra||{})[f.key]||'—'}</div></div>`).join('');
+      const mc=MEMO_CHECKS.map((c,i)=>`<span>${(t.memo_checks||[])[i]?'☑':'☐'} ${c}</span>`).join('');
+      const photos=t.photos||[];
+      const cols=Math.min(photos.length||1,2);
+      const ph=photos.map(p=>{const psrc=rendered.get(p);return`<div class="photo-box"><div class="photo-box-label">${p.label||'写真'}</div>${psrc?`<img src="${psrc}">`:`<div class="photo-empty">写真未追加</div>`}</div>`;}).join('');
+      const trgTitle=l.mode==='dual'?`${trgLabels[tk]}　`:'';
+      const pageBreak=l.mode==='dual'&&tk==='trg2'?'page-break-before:always;':'';
+      html+=`<div class="detail-block" style="${pageBreak}">
+        <div class="detail-header">
+          <div class="detail-title">${l.num}　${l.name||'名称未設定'}　<span style="font-size:12px;color:#0F6E56">${trgTitle}</span></div>
+          <span class="badge st-${l.status}">${l.status}</span>
+        </div>
+        <div class="info-grid">
+          <div class="info-cell"><div class="info-label">設置場所</div><div class="info-value">${t.location||l.location||'—'}</div></div>
+          <div class="info-cell"><div class="info-label">機器ID</div><div class="info-value">${l.deviceId||'—'}</div></div>
+          <div class="info-cell"><div class="info-label">エリアID</div><div class="info-value">${t.areaId||l.areaId||'—'}</div></div>
+          <div class="info-cell"><div class="info-label">エリア/区域名</div><div class="info-value">${t.area||'—'}</div></div>
+          <div class="info-cell"><div class="info-label">管理外区分</div><div class="info-value">${t.zone||'—'}</div></div>
+          <div class="info-cell"><div class="info-label">寸法単位</div><div class="info-value">${t.dimUnit||cDimUnit}</div></div>
+          <div class="info-cell"><div class="info-label">作業日時</div><div class="info-value">${t.workDate||l.workDate||'—'}</div></div>
+          <div class="info-cell"><div class="info-label">作業者</div><div class="info-value">${t.worker||l.worker||'—'}</div></div>
+          <div class="info-cell"><div class="info-label">使用タグ（共通）</div><div class="info-value">${cTag}</div></div>
+          <div class="info-cell"><div class="info-label">測定起点（共通）</div><div class="info-value">${cOrigin}</div></div>
+        </div>
+        ${dg||'<p style="font-size:11px;color:#aaa">使用機器未選択</p>'}
+        <div class="extra-grid">${xc}</div>
+        <div class="mc-row">ノイズ・確認：${mc}</div>
+        <div style="font-size:10px;color:#888;margin-bottom:4px">現地メモ</div>
+        <div class="memo-box">${t.memo||'（なし）'}</div>
+        <div class="photo-grid" style="grid-template-columns:repeat(${cols},1fr)">${ph}</div>
+      </div>`;
+    });
+  });
+
+  html+=`<script>window.onload=()=>{setTimeout(()=>window.print(),500)}<\/script></body></html>`;
+  w.document.write(html);w.document.close();
+}
+
+// ============================================================
+// ANNOTATION ENGINE – OBJECT-BASED
+// ============================================================
+let AC={           // annotation context
+  canvas:null, ctx:null,
+  bgImg:null,        // Image element (original)
+  objects:[],        // array of shape objects (serializable)
+  undoStack:[],      // snapshots of objects array
+  tool:'select',
+  color:'#e53935',
+  strokeSize:3,
+  fontSize:20,
+  drawing:false,
+  selected:null,     // index into objects[]
+  drag:{active:false,startX:0,startY:0,objStartX:0,objStartY:0,obj2X:0,obj2Y:0},
+  penPoints:[],
+  scale:1,           // canvas px / display px
+  photoSlot:0,
+  locId:null,
+};
+
+// shape types: arrow, line, rect, text, pen
+// each object: {type, color, stroke, x1,y1,x2,y2, text, fontSize, points:[{x,y}]}
+
+function openAnnoModal(trgKey,slot){
+  const l=data.locations.find(x=>x.id===currentId);
+  const ph=l&&l[trgKey]&&l[trgKey].photos&&l[trgKey].photos[slot];
+  if(!ph||!ph.src){showToast('先に画像を追加してください');return;}
+  flushDetailFields();
+  AC.trgKey=trgKey; AC.photoSlot=slot; AC.locId=currentId;
+  const modal=document.getElementById('anno-modal');
+  modal.classList.add('active');
+  AC.canvas=document.getElementById('anno-canvas');
+  AC.ctx=AC.canvas.getContext('2d');
+  // 旧形式（元画像を持たず、書き込みが画像に焼き込み済み）の場合は、二重表示を避けるため書き込みは追記のみ
+  const legacyBaked=!ph.orig&&(ph.objects||[]).length>0;
+  AC.objects=legacyBaked?[]:JSON.parse(JSON.stringify(ph.objects||[]));
+  AC.undoStack=[];
+  AC.selected=null;
+  updateSelBar();
+  if(legacyBaked) showToast('以前の書き込みは画像に確定済みのため、新しい書き込みの追加のみできます',4500);
+  AC.bgSrc=ph.orig||ph.src;
+  const img=new Image();
+  img.onload=()=>{
+    AC.bgImg=img;
+    const maxW=Math.min(window.innerWidth-60,1000);
+    const s=img.width>maxW?maxW/img.width:1;
+    AC.canvas.width=Math.round(img.width*s);
+    AC.canvas.height=Math.round(img.height*s);
+    AC.scale=s;
+    // 画面幅が保存時と違う場合は書き込み位置を合わせる
+    if(ph.objW&&ph.objW!==AC.canvas.width&&AC.objects.length) scaleAnnoObjects(AC.objects,AC.canvas.width/ph.objW);
+    redraw();
+    updateHintBar();
+  };
+  img.src=AC.bgSrc;
+  setATool('select');
+}
+function scaleAnnoObjects(objs,k){
+  objs.forEach(o=>{
+    ['x1','y1','x2','y2'].forEach(f=>{if(typeof o[f]==='number')o[f]*=k;});
+    if(Array.isArray(o.points))o.points=o.points.map(p=>({x:p.x*k,y:p.y*k}));
+    if(o.stroke)o.stroke*=k;
+    if(o.fontSize)o.fontSize*=k;
+  });
+}
+function cancelAnno(){
+  if(AC.undoStack.length&&!confirm('画像の編集内容を破棄しますか？'))return;
+  closeAnnoModal();
+}
+
+function closeAnnoModal(){
+  document.getElementById('anno-modal').classList.remove('active');
+  AC.drawing=false;
+}
+
+function setATool(t){
+  AC.tool=t; AC.selected=null; updateSelBar();
+  document.querySelectorAll('.atool[id^=atool-]').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('atool-'+t); if(el)el.classList.add('active');
+  if(AC.canvas) AC.canvas.style.cursor=t==='select'?'default':'crosshair';
+  updateHintBar();
+}
+
+function setAColor(el){
+  document.querySelectorAll('.anno-color-swatch').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active'); AC.color=el.dataset.color;
+  // update selected object color
+  if(AC.selected!==null&&AC.objects[AC.selected]){
+    pushUndo();
+    AC.objects[AC.selected].color=AC.color;
+    redraw();
+  }
+}
+
+function updateHintBar(){
+  const hints={
+    select:'クリックでオブジェクトを選択。ドラッグで移動。ダブルクリックでテキスト編集',
+    arrow:'ドラッグして矢印を描きます',
+    line:'ドラッグして直線を引きます',
+    rect:'ドラッグして四角を描きます',
+    text:'クリックした位置にテキストを追加します',
+    pen:'ドラッグしてフリーハンドで描きます'
+  };
+  const h=document.getElementById('anno-hint');
+  if(h) h.textContent=hints[AC.tool]||'';
+}
+
+function updateSelBar(){
+  const bar=document.getElementById('anno-sel-bar');
+  const delBtn=document.getElementById('btn-delete-sel');
+  const info=document.getElementById('anno-sel-info');
+  if(AC.selected!==null&&AC.objects[AC.selected]){
+    bar.classList.add('visible');
+    delBtn.style.display='inline-block';
+    const obj=AC.objects[AC.selected];
+    const typeNames={arrow:'矢印',line:'直線',rect:'四角',text:'テキスト',pen:'フリー'};
+    info.textContent=`選択中：${typeNames[obj.type]||obj.type}`;
+  } else {
+    bar.classList.remove('visible');
+    delBtn.style.display='none';
+  }
+}
+
+function pushUndo(){
+  AC.undoStack.push(JSON.parse(JSON.stringify(AC.objects)));
+  if(AC.undoStack.length>50) AC.undoStack.shift();
+}
+
+function annoUndo(){
+  if(!AC.undoStack.length){showToast('これ以上戻れません');return;}
+  AC.objects=AC.undoStack.pop();
+  AC.selected=null; updateSelBar(); redraw();
+}
+
+function annoDeleteSelected(){
+  if(AC.selected===null)return;
+  pushUndo();
+  AC.objects.splice(AC.selected,1);
+  AC.selected=null; updateSelBar(); redraw();
+}
+
+function annoMoveSelected(dx,dy){
+  if(AC.selected===null||!AC.objects[AC.selected])return;
+  pushUndo();
+  const o=AC.objects[AC.selected];
+  const step=2/AC.scale;
+  if(o.type==='pen'){o.points=o.points.map(p=>({x:p.x+dx*step,y:p.y+dy*step}));}
+  else{o.x1+=dx*step;o.y1+=dy*step;o.x2+=dx*step;o.y2+=dy*step;}
+  redraw();
+}
+
+function annoClearAll(){
+  if(!confirm('全ての編集をクリアしますか？'))return;
+  pushUndo(); AC.objects=[]; AC.selected=null; updateSelBar(); redraw();
+}
+
+// ---- Hit testing ----
+function hitTest(obj,cx,cy){
+  const tol=Math.max(8,obj.stroke||4)/AC.scale;
+  if(obj.type==='text'){
+    const w=(obj.text.length*(obj.fontSize||18)*0.6)/AC.scale;
+    const h=(obj.fontSize||18)/AC.scale;
+    return cx>=obj.x1-tol&&cx<=obj.x1+w+tol&&cy>=obj.y1-h-tol&&cy<=obj.y1+tol;
+  }
+  if(obj.type==='rect'){
+    const x0=Math.min(obj.x1,obj.x2),x1=Math.max(obj.x1,obj.x2);
+    const y0=Math.min(obj.y1,obj.y2),y1=Math.max(obj.y1,obj.y2);
+    const onEdge=((cx>=x0-tol&&cx<=x1+tol)&&(Math.abs(cy-y0)<tol||Math.abs(cy-y1)<tol))||
+                 ((cy>=y0-tol&&cy<=y1+tol)&&(Math.abs(cx-x0)<tol||Math.abs(cx-x1)<tol));
+    return onEdge;
+  }
+  if(obj.type==='pen'&&obj.points?.length){
+    for(let i=0;i<obj.points.length-1;i++){
+      if(distToSeg(cx,cy,obj.points[i].x,obj.points[i].y,obj.points[i+1].x,obj.points[i+1].y)<tol*2) return true;
+    }
+    return false;
+  }
+  // arrow / line
+  return distToSeg(cx,cy,obj.x1,obj.y1,obj.x2,obj.y2)<tol*2;
+}
+
+function distToSeg(px,py,ax,ay,bx,by){
+  const dx=bx-ax,dy=by-ay;
+  if(dx===0&&dy===0) return Math.hypot(px-ax,py-ay);
+  const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+}
+
+function getCanvasCoords(e){
+  const rect=AC.canvas.getBoundingClientRect();
+  const sx=AC.canvas.width/rect.width;
+  const sy=AC.canvas.height/rect.height;
+  const src=e.touches?e.touches[0]:e;
+  return{x:(src.clientX-rect.left)*sx, y:(src.clientY-rect.top)*sy};
+}
+
+// ---- Draw all objects on a given ctx at given canvas dims ----
+function drawObjectsOnCtx(ctx,objects,cw,ch,scale){
+  objects.forEach(obj=>{
+    ctx.save();
+    const col=obj.color||'#e53935';
+    const sw=obj.stroke||3;
+    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=sw; ctx.lineCap='round'; ctx.lineJoin='round';
+    if(obj.type==='arrow'){
+      drawArrowOnCtx(ctx,obj.x1,obj.y1,obj.x2,obj.y2,col,sw);
+    } else if(obj.type==='line'){
+      ctx.beginPath();ctx.moveTo(obj.x1,obj.y1);ctx.lineTo(obj.x2,obj.y2);ctx.stroke();
+    } else if(obj.type==='rect'){
+      ctx.strokeRect(obj.x1,obj.y1,obj.x2-obj.x1,obj.y2-obj.y1);
+    } else if(obj.type==='text'){
+      const fs=obj.fontSize||18;
+      ctx.font=`bold ${fs}px -apple-system,Arial,sans-serif`;
+      ctx.lineWidth=fs/7; ctx.strokeStyle='rgba(0,0,0,0.35)';
+      ctx.strokeText(obj.text,obj.x1,obj.y1);
+      ctx.fillStyle=col; ctx.fillText(obj.text,obj.x1,obj.y1);
+    } else if(obj.type==='pen'&&obj.points?.length>1){
+      ctx.beginPath();ctx.moveTo(obj.points[0].x,obj.points[0].y);
+      obj.points.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();
+    }
+    ctx.restore();
+  });
+}
+
+function drawArrowOnCtx(ctx,x1,y1,x2,y2,col,sw){
+  const headLen=Math.max(14,sw*5);
+  const angle=Math.atan2(y2-y1,x2-x1);
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=sw;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-headLen*Math.cos(angle-Math.PI/7),y2-headLen*Math.sin(angle-Math.PI/7));
+  ctx.lineTo(x2-headLen*Math.cos(angle+Math.PI/7),y2-headLen*Math.sin(angle+Math.PI/7));
+  ctx.closePath();ctx.fill();
+}
+
+// ---- Selection handles ----
+function drawSelectionHandles(ctx,obj){
+  ctx.save();
+  ctx.strokeStyle='#fff';ctx.fillStyle='#1D9E75';ctx.lineWidth=1.5;
+  let pts=[];
+  if(obj.type==='pen'&&obj.points?.length){
+    let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
+    obj.points.forEach(p=>{minx=Math.min(minx,p.x);miny=Math.min(miny,p.y);maxx=Math.max(maxx,p.x);maxy=Math.max(maxy,p.y);});
+    pts=[{x:minx,y:miny},{x:maxx,y:miny},{x:maxx,y:maxy},{x:minx,y:maxy}];
+  } else if(obj.type==='text'){
+    const fs=obj.fontSize||18;
+    const w=obj.text.length*fs*0.62;
+    pts=[{x:obj.x1,y:obj.y1-fs},{x:obj.x1+w,y:obj.y1-fs},{x:obj.x1+w,y:obj.y1},{x:obj.x1,y:obj.y1}];
+  } else {
+    pts=[{x:obj.x1,y:obj.y1},{x:obj.x2,y:obj.y1},{x:obj.x2,y:obj.y2},{x:obj.x1,y:obj.y2}];
+  }
+  // draw dashed bounding box
+  ctx.setLineDash([5,3]);ctx.strokeStyle='#1D9E75';ctx.lineWidth=1.5;
+  ctx.strokeRect(Math.min(pts[0].x,pts[2].x)-4,Math.min(pts[0].y,pts[2].y)-4,
+                 Math.abs(pts[2].x-pts[0].x)+8,Math.abs(pts[2].y-pts[0].y)+8);
+  ctx.setLineDash([]);
+  // corner handles
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();ctx.stroke();});
+  ctx.restore();
+}
+
+function redraw(){
+  const ctx=AC.ctx; const c=AC.canvas;
+  ctx.clearRect(0,0,c.width,c.height);
+  if(AC.bgImg) ctx.drawImage(AC.bgImg,0,0,c.width,c.height);
+  drawObjectsOnCtx(ctx,AC.objects,c.width,c.height,AC.scale);
+  if(AC.selected!==null&&AC.objects[AC.selected]) drawSelectionHandles(ctx,AC.objects[AC.selected]);
+}
+
+// ---- Pointer events ----
+function annoDown(e){
+  e.preventDefault();
+  const {x,y}=getCanvasCoords(e);
+  const fs=parseInt(document.getElementById('a-fontsize').value)||20;
+  const sw=parseInt(document.getElementById('a-stroke').value)||3;
+  AC.strokeSize=sw; AC.fontSize=fs;
+
+  if(AC.tool==='text'){
+    const txt=prompt('テキストを入力してください：','');
+    if(!txt)return;
+    pushUndo();
+    AC.objects.push({type:'text',color:AC.color,stroke:sw,fontSize:fs,x1:x,y1:y,x2:x+1,y2:y+1,text:txt});
+    AC.selected=AC.objects.length-1; updateSelBar(); redraw(); return;
+  }
+
+  if(AC.tool==='select'){
+    // find topmost hit
+    let hit=-1;
+    for(let i=AC.objects.length-1;i>=0;i--){if(hitTest(AC.objects[i],x,y)){hit=i;break;}}
+    AC.selected=hit>=0?hit:null;
+    updateSelBar();
+    if(hit>=0){
+      const o=AC.objects[hit];
+      AC.drag={active:true,startX:x,startY:y,
+               objStartX:o.x1,objStartY:o.y1,obj2X:o.x2,obj2Y:o.y2,
+               pts:o.type==='pen'?JSON.parse(JSON.stringify(o.points)):null};
+    }
+    redraw(); return;
+  }
+
+  // drawing tool
+  AC.drawing=true;
+  pushUndo();
+  if(AC.tool==='pen'){
+    AC.penPoints=[{x,y}];
+    AC.objects.push({type:'pen',color:AC.color,stroke:sw,x1:x,y1:y,x2:x,y2:y,points:[{x,y}]});
+  } else {
+    AC.objects.push({type:AC.tool,color:AC.color,stroke:sw,fontSize:fs,x1:x,y1:y,x2:x,y2:y,text:''});
+  }
+  AC.selected=AC.objects.length-1; updateSelBar();
+}
+
+function annoMove(e){
+  e.preventDefault();
+  const {x,y}=getCanvasCoords(e);
+  if(AC.tool==='select'&&AC.drag.active&&AC.selected!==null){
+    const dx=x-AC.drag.startX, dy=y-AC.drag.startY;
+    const o=AC.objects[AC.selected];
+    if(o.type==='pen'&&AC.drag.pts){
+      o.points=AC.drag.pts.map(p=>({x:p.x+dx,y:p.y+dy}));
+    } else {
+      o.x1=AC.drag.objStartX+dx; o.y1=AC.drag.objStartY+dy;
+      o.x2=AC.drag.obj2X+dx;     o.y2=AC.drag.obj2Y+dy;
+    }
+    redraw(); return;
+  }
+  if(!AC.drawing||AC.selected===null)return;
+  const o=AC.objects[AC.selected];
+  if(AC.tool==='pen'){
+    o.points.push({x,y}); o.x2=x; o.y2=y;
+  } else {
+    o.x2=x; o.y2=y;
+  }
+  redraw();
+}
+
+function annoUp(e){
+  e.preventDefault();
+  AC.drawing=false;
+  if(AC.drag.active){AC.drag.active=false;}
+}
+
+function annoDbClick(e){
+  // edit text on double-click
+  const {x,y}=getCanvasCoords(e);
+  for(let i=AC.objects.length-1;i>=0;i--){
+    if(AC.objects[i].type==='text'&&hitTest(AC.objects[i],x,y)){
+      const newTxt=prompt('テキストを編集してください：',AC.objects[i].text);
+      if(newTxt!==null){pushUndo();AC.objects[i].text=newTxt;redraw();}
+      return;
+    }
+  }
+}
+
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('anno-modal').classList.contains('active'))return;
+  if(e.key==='Delete'||e.key==='Backspace'){
+    if(AC.selected!==null&&!(e.target&&e.target.tagName==='INPUT')){
+      e.preventDefault(); annoDeleteSelected();
+    }
+  }
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&AC.selected!==null){
+    e.preventDefault();
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    annoMoveSelected(d[0],d[1]);
+  }
+});
+
+function saveAnnotation(){
+  const l=data.locations.find(x=>x.id===AC.locId);
+  if(!l||!AC.bgImg)return;
+  const ph=l[AC.trgKey].photos[AC.photoSlot];
+  const base=AC.bgSrc;
+  if(!AC.objects.length){
+    // 書き込みなし → 元画像に戻す
+    ph.src=base; delete ph.orig; delete ph.objW; ph.objects=[];
+  } else {
+    // 元画像の解像度のまま書き込みを合成（縮小・劣化させない）
+    const W=AC.bgImg.naturalWidth||AC.bgImg.width, H=AC.bgImg.naturalHeight||AC.bgImg.height;
+    const c=document.createElement('canvas');
+    c.width=W; c.height=H;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(AC.bgImg,0,0,W,H);
+    const k=W/AC.canvas.width;
+    ctx.scale(k,k);
+    drawObjectsOnCtx(ctx,AC.objects,AC.canvas.width,AC.canvas.height,AC.scale);
+    ph.orig=base;
+    ph.src=c.toDataURL('image/jpeg',0.85);
+    ph.objects=JSON.parse(JSON.stringify(AC.objects));
+    ph.objW=AC.canvas.width;
+  }
+  const tk=AC.trgKey;
+  persist(); closeAnnoModal(); renderDetail();
+  if(tk==='trg2'&&l.mode==='dual') switchTrg('trg2');
+  showToast('画像を保存しました', 2000);
+}
+
+// attach events after DOM ready
+window.addEventListener('load',()=>{
+  const cv=document.getElementById('anno-canvas');
+  cv.addEventListener('mousedown', annoDown);
+  cv.addEventListener('mousemove', annoMove);
+  cv.addEventListener('mouseup',   annoUp);
+  cv.addEventListener('mouseleave',e=>{if(AC.drawing||AC.drag.active)annoUp(e);});
+  cv.addEventListener('dblclick',  annoDbClick);
+  cv.addEventListener('touchstart',annoDown,{passive:false});
+  cv.addEventListener('touchmove', annoMove,{passive:false});
+  cv.addEventListener('touchend',  annoUp,  {passive:false});
+});
+
+
+// ============================================================
+// 端末内データベース（IndexedDB）
+//   projects : 案件ごとのテキストデータ（写真本体は含まない）
+//   photos   : 写真1枚ごとのデータ（needSync=1 はドライブ未送信）
+// ============================================================
+function newPid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function newProjectId() { return 'pj' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function eachPhoto(d, fn) {
+  (d.locations || []).forEach(l => ['trg1', 'trg2'].forEach(k => ((l && l[k] && l[k].photos) || []).forEach(p => { if (p) fn(p, l, k); })));
+}
+function stripPhotos(d) {
+  return JSON.parse(JSON.stringify(d, (k, v) => (k === 'src' || k === 'orig') ? undefined : v));
+}
+function resetPids(d) { eachPhoto(d, p => { delete p.pid; }); }
+
+const Store = (() => {
+  const DB_NAME = 'matrix-survey', DB_VER = 1;
+  let dbp = null;
+  const savedRefs = new Map(); // pid -> {src, orig}（保存済みの写真を再保存しないため）
+  let saveTimer = null, saving = null, again = false;
+
+  function db() {
+    if (!dbp) dbp = new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, DB_VER);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('photos')) {
+          const s = d.createObjectStore('photos', { keyPath: 'pid' });
+          s.createIndex('byProject', 'projectId');
+          s.createIndex('bySync', 'needSync');
+        }
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+      r.onblocked = () => rej(new Error('データベースが他のタブで使用中です。他のタブを閉じてください'));
+    });
+    return dbp;
+  }
+  const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const done = tx => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('保存が中断されました')); });
+
+  function counts(d) {
+    return { locCount: d.locations.length, doneCount: d.locations.filter(l => l.status === '実施済み').length };
+  }
+
+  function scheduleSave() {
+    SaveUI.set('dirty');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveNow(), 500);
+  }
+
+  async function saveNow() {
+    clearTimeout(saveTimer); saveTimer = null;
+    if (!currentProjectId) return;
+    if (saving) { again = true; return saving; }
+    saving = (async () => {
+      const projectId = currentProjectId;
+      try {
+        // 変更された写真だけを抜き出す（スナップショット）
+        const changed = [];
+        eachPhoto(data, p => {
+          if (!p.src) return;
+          if (!p.pid) p.pid = newPid();
+          const prev = savedRefs.get(p.pid);
+          const orig = p.orig || '';
+          if (!prev || prev.src !== p.src || prev.orig !== orig) changed.push({ pid: p.pid, src: p.src, orig });
+        });
+        const stripped = stripPhotos(data);
+        const meta = Object.assign({ title: data.projectTitle || '' }, counts(data)); // await より前に確定させる
+        const now = Date.now();
+        const d = await db();
+        const tx = d.transaction(['projects', 'photos'], 'readwrite');
+        const ps = tx.objectStore('projects');
+        const old = await rq(ps.get(projectId));
+        const rec = Object.assign(old || { id: projectId, createdAt: now, syncedRev: 0 }, {
+          updatedAt: now, rev: ((old && old.rev) || 0) + 1, data: stripped
+        }, meta);
+        ps.put(rec);
+        const phs = tx.objectStore('photos');
+        changed.forEach(c => phs.put({ pid: c.pid, projectId, src: c.src, orig: c.orig, needSync: 1, rev: now + Math.random() }));
+        await done(tx);
+        changed.forEach(c => savedRefs.set(c.pid, { src: c.src, orig: c.orig }));
+        SaveUI.set('saved', now);
+        Sync.render();
+        Sync.kick(3000);
+      } catch (e) {
+        console.error(e);
+        SaveUI.set('error', e);
+      }
+    })();
+    await saving;
+    saving = null;
+    if (again) { again = false; return saveNow(); }
+  }
+
+  async function loadProject(id) {
+    const d = await db();
+    const rec = await rq(d.transaction('projects').objectStore('projects').get(id));
+    if (!rec) throw new Error('案件が見つかりません');
+    const pd = rec.data;
+    const all = await rq(d.transaction('photos').objectStore('photos').index('byProject').getAll(id));
+    const map = new Map(all.map(r => [r.pid, r]));
+    savedRefs.clear();
+    const used = new Set();
+    eachPhoto(pd, p => {
+      const r = p.pid && map.get(p.pid);
+      if (r) {
+        p.src = r.src; if (r.orig) p.orig = r.orig;
+        savedRefs.set(p.pid, { src: r.src, orig: r.orig || '' });
+        used.add(p.pid);
+      } else { p.src = ''; }
+    });
+    // 削除・差し替え済みで使われていない写真を片付ける
+    const orphans = all.filter(r => !used.has(r.pid));
+    if (orphans.length) {
+      const tx = d.transaction('photos', 'readwrite');
+      orphans.forEach(r => tx.objectStore('photos').delete(r.pid));
+      await done(tx).catch(() => {});
+    }
+    return { rec, data: pd };
+  }
+
+  // 新しい案件を作る（取り込み・新規作成・復元で使用）
+  async function createProject(d, opts = {}) {
+    const id = opts.id || newProjectId();
+    const now = Date.now();
+    const synced = !!opts.synced;
+    const photos = [];
+    eachPhoto(d, p => { if (p.src) { if (!p.pid) p.pid = newPid(); photos.push({ pid: p.pid, src: p.src, orig: p.orig || '' }); } });
+    const db_ = await db();
+    const tx = db_.transaction(['projects', 'photos'], 'readwrite');
+    if (opts.replace) {
+      const old = await rq(tx.objectStore('photos').index('byProject').getAllKeys(id));
+      old.forEach(k => tx.objectStore('photos').delete(k));
+    }
+    const rev = 1;
+    tx.objectStore('projects').put(Object.assign({
+      id, createdAt: now, updatedAt: opts.updatedAt || now, title: d.projectTitle || '', rev, syncedRev: synced ? rev : 0, data: stripPhotos(d)
+    }, counts(d)));
+    photos.forEach(c => tx.objectStore('photos').put({ pid: c.pid, projectId: id, src: c.src, orig: c.orig, needSync: synced ? 0 : 1, rev: now + Math.random() }));
+    await done(tx);
+    Sync.kick(1000);
+    return id;
+  }
+
+  async function listProjects() {
+    const d = await db();
+    const all = await rq(d.transaction('projects').objectStore('projects').getAll());
+    return all.map(r => ({ id: r.id, title: r.title, updatedAt: r.updatedAt, locCount: r.locCount, doneCount: r.doneCount, synced: r.syncedRev === r.rev }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  async function getProjectRec(id) {
+    const d = await db();
+    return rq(d.transaction('projects').objectStore('projects').get(id));
+  }
+  async function deleteProject(id) {
+    const d = await db();
+    const tx = d.transaction(['projects', 'photos'], 'readwrite');
+    tx.objectStore('projects').delete(id);
+    const keys = await rq(tx.objectStore('photos').index('byProject').getAllKeys(id));
+    keys.forEach(k => tx.objectStore('photos').delete(k));
+    await done(tx);
+  }
+  async function pendingPhotos(n) {
+    const d = await db();
+    return rq(d.transaction('photos').objectStore('photos').index('bySync').getAll(IDBKeyRange.only(1), n));
+  }
+  async function markPhotoSynced(pid, rev) {
+    const d = await db();
+    const tx = d.transaction('photos', 'readwrite');
+    const st = tx.objectStore('photos');
+    const r = await rq(st.get(pid));
+    if (r && r.rev === rev) { r.needSync = 0; st.put(r); }
+    await done(tx);
+  }
+  async function pendingProjects() {
+    const d = await db();
+    const all = await rq(d.transaction('projects').objectStore('projects').getAll());
+    return all.filter(r => r.syncedRev !== r.rev);
+  }
+  async function markProjectSynced(id, rev) {
+    const d = await db();
+    const tx = d.transaction('projects', 'readwrite');
+    const st = tx.objectStore('projects');
+    const r = await rq(st.get(id));
+    if (r && r.rev === rev) { r.syncedRev = rev; st.put(r); }
+    await done(tx);
+  }
+  async function pendingCount() {
+    const d = await db();
+    const n1 = await rq(d.transaction('photos').objectStore('photos').index('bySync').count(IDBKeyRange.only(1)));
+    const n2 = (await pendingProjects()).length;
+    return n1 + n2;
+  }
+  return { scheduleSave, saveNow, loadProject, createProject, listProjects, getProjectRec, deleteProject,
+           pendingPhotos, markPhotoSynced, pendingProjects, markProjectSynced, pendingCount };
+})();
+
+// ============================================================
+// 保存状態の表示
+// ============================================================
+const SaveUI = (() => {
+  let state = 'idle', at = 0, err = null;
+  const hm = t => { const d = new Date(t); const p = n => String(n).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+  function set(s, x) {
+    state = s;
+    if (s === 'saved') at = x;
+    if (s === 'error') err = x;
+    render();
+  }
+  function render() {
+    const el = document.getElementById('save-state');
+    if (!el) return;
+    if (state === 'error') {
+      el.className = 'pill err';
+      el.textContent = '⚠ 端末への保存に失敗：' + ((err && err.message) || err) + '（JSON書き出しで退避してください）';
+    } else if (state === 'dirty') {
+      el.className = 'pill'; el.textContent = '💾 保存中…';
+    } else if (state === 'saved') {
+      el.className = 'pill ok'; el.textContent = '💾 端末に保存済み ' + hm(at);
+    } else {
+      el.className = 'pill ok'; el.textContent = '💾 端末に自動保存';
+    }
+  }
+  return { set, render };
+})();
+
+// ============================================================
+// Googleドライブ同期（Google Apps Script 経由）
+// ============================================================
+const Sync = (() => {
+  let timer = null, running = false, lastOk = 0, lastErr = '', progress = '';
+  const cfg = () => ({ url: (localStorage.getItem('ms_gas_url') || '').trim(), key: (localStorage.getItem('ms_gas_key') || '').trim() });
+  const configured = () => { const c = cfg(); return !!(c.url && c.key); };
+
+  async function call(payload, method = 'POST', timeoutMs = 90000) {
+    const c = cfg();
+    if (!c.url || !c.key) throw new Error('同期先が未設定です');
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), timeoutMs);
+    let res;
+    try {
+      if (method === 'GET') {
+        const q = new URLSearchParams(Object.assign({ key: c.key }, payload));
+        res = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + q.toString(), { signal: ctrl.signal, redirect: 'follow' });
+      } else {
+        res = await fetch(c.url, { method: 'POST', body: JSON.stringify(Object.assign({ key: c.key }, payload)), signal: ctrl.signal, redirect: 'follow' });
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('通信がタイムアウトしました');
+      throw new Error('通信できません（電波・URLを確認）');
+    } finally { clearTimeout(to); }
+    const text = await res.text();
+    let j;
+    try { j = JSON.parse(text); } catch (e) { throw new Error('応答が不正です（URLや公開設定「全員」を確認）'); }
+    if (!j.ok) throw new Error(j.error === 'auth' ? '合言葉が一致しません' : (j.error || 'エラー'));
+    return j;
+  }
+
+  function kick(delay = 0) { clearTimeout(timer); timer = setTimeout(run, delay); }
+
+  async function run() {
+    if (running) return;
+    if (!configured() || !navigator.onLine) { render(); return; }
+    running = true; lastErr = ''; render();
+    try {
+      // 1) 写真を先に送る（データ側が写真を参照するため）
+      for (let guard = 0; guard < 2000; guard++) {
+        const batch = await Store.pendingPhotos(3);
+        if (!batch.length) break;
+        for (const r of batch) {
+          const proj = await Store.getProjectRec(r.projectId);
+          if (!proj) { await Store.markPhotoSynced(r.pid, r.rev); continue; }
+          progress = '写真を送信中…';
+          render();
+          await call({ action: 'photo', projectId: r.projectId, title: proj.title || '', pid: r.pid, src: r.src, orig: r.orig || '' });
+          await Store.markPhotoSynced(r.pid, r.rev);
+        }
+      }
+      // 2) 案件データ
+      const projs = await Store.pendingProjects();
+      for (const p of projs) {
+        progress = 'データを送信中…'; render();
+        await call({ action: 'project', projectId: p.id, title: p.title || '', updatedAt: p.updatedAt, data: JSON.stringify(p.data) });
+        await Store.markProjectSynced(p.id, p.rev);
+      }
+      lastOk = Date.now();
+    } catch (e) {
+      lastErr = e.message || String(e);
+      kick(30000); // 30秒後に再試行
+    }
+    running = false; progress = '';
+    render();
+    if (document.getElementById('home-view').style.display !== 'none') renderHome();
+  }
+
+  async function render() {
+    const els = document.querySelectorAll('.sync-state');
+    if (!els.length) return;
+    let cls = 'pill', txt = '';
+    let n = 0;
+    try { n = await Store.pendingCount(); } catch (e) {}
+    if (!configured()) { cls = 'pill warn'; txt = '☁ ドライブ同期：未設定（⚙設定から）'; }
+    else if (running) { cls = 'pill'; txt = '☁ ' + (progress || '同期中…') + `（残り${n}件）`; }
+    else if (lastErr) { cls = 'pill err'; txt = `☁ 同期エラー：${lastErr}（端末には保存済み・未送信${n}件）`; }
+    else if (!navigator.onLine) { cls = 'pill warn'; txt = `☁ オフライン：未送信${n}件（電波が戻ると自動送信）`; }
+    else if (n > 0) { cls = 'pill warn'; txt = `☁ 送信待ち ${n}件`; }
+    else { cls = 'pill ok'; txt = '☁ ドライブ同期済み' + (lastOk ? ' ' + new Date(lastOk).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : ''); }
+    els.forEach(el => { el.className = 'sync-state ' + cls; el.textContent = txt; });
+  }
+
+  return { kick, run, call, render, configured, cfg };
+})();
+
+window.addEventListener('online', () => Sync.kick(500));
+window.addEventListener('offline', () => Sync.render());
+setInterval(() => Sync.kick(0), 60000);
+
+// ============================================================
+// 画面遷移（ブラウザの「戻る」に対応）
+//   home（案件一覧） → project（間口一覧） → detail（間口詳細）
+// ============================================================
+let curState = { v: 'home' };
+function pushState(s) { curState = s; history.pushState(s, ''); }
+function setLast(o) { try { localStorage.setItem('ms_last', JSON.stringify(o || {})); } catch (e) {} }
+function getLast() { try { return JSON.parse(localStorage.getItem('ms_last') || '{}'); } catch (e) { return {}; } }
+
+window.addEventListener('popstate', e => {
+  // モーダルが開いていれば、モーダルだけ閉じて画面はそのまま
+  const anno = document.getElementById('anno-modal');
+  const modals = ['modal-import', 'modal-settings', 'modal-restore'].map(id => document.getElementById(id)).filter(m => m && m.classList.contains('active'));
+  if (anno.classList.contains('active') || modals.length) {
+    if (anno.classList.contains('active')) {
+      if (!AC.undoStack.length || confirm('画像の編集内容を保存せずに閉じますか？')) closeAnnoModal();
+    }
+    modals.forEach(m => m.classList.remove('active'));
+    history.pushState(curState, '');
+    return;
+  }
+  const s = e.state || { v: 'home' };
+  curState = s;
+  if (s.v === 'home') {
+    if (currentProjectId) closeProject();
+  } else if (s.v === 'project') {
+    if (!currentProjectId) { curState = { v: 'home' }; history.replaceState(curState, ''); return; }
+    if (currentId !== null) showMain(true);
+  } else if (s.v === 'detail') {
+    if (currentProjectId && data.locations.some(l => l.id === s.id)) showDetail(s.id, true);
+    else history.back();
+  }
+});
+
+// 詳細画面の入力は打つたびに自動保存
+let detailDirty = false, detailTimer = null;
+function flushDetailFields() {
+  clearTimeout(detailTimer);
+  if (!detailDirty || currentId === null) return;
+  detailDirty = false;
+  const l = data.locations.find(x => x.id === currentId);
+  if (!l) return;
+  saveCommonFields(l);
+  saveTrg(l, 'trg1');
+  if (l.mode === 'dual') saveTrg(l, 'trg2');
+  persist();
+}
+function onDetailEdit(e) {
+  const t = e.target;
+  if (!t || t.type === 'file' || t.type === 'checkbox' || t.id === 'f-mode') return;
+  detailDirty = true;
+  SaveUI.set('dirty');
+  clearTimeout(detailTimer);
+  detailTimer = setTimeout(flushDetailFields, 400);
+}
+
+// アプリが隠れる瞬間（ホームボタン・カメラ起動・タブ切替）に即保存
+function flushAll() { flushDetailFields(); Store.saveNow(); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+window.addEventListener('pagehide', flushAll);
+window.addEventListener('blur', flushAll);
+
+// ============================================================
+// 案件一覧（ホーム）
+// ============================================================
+async function renderHome() {
+  const el = document.getElementById('project-list');
+  let list = [];
+  try { list = await Store.listProjects(); }
+  catch (e) { el.innerHTML = `<p style="color:#a00;font-size:13px">端末のデータベースを開けません：${esc(e.message || e)}</p>`; return; }
+  if (!list.length) {
+    el.innerHTML = '<p style="font-size:13px;color:#999;padding:10px 0">案件がありません。「＋ 新しい案件」または「📂 旧ファイル取り込み」から始めてください。</p>';
+  } else {
+    el.innerHTML = list.map(p => `
+      <div class="list-row" onclick="openProject('${p.id}')">
+        <div style="flex:1">
+          <div class="list-name">${esc(p.title || '（案件名未設定）')}</div>
+          <div class="list-sub">調査済 ${p.doneCount || 0} / ${p.locCount || 0} 件　更新 ${new Date(p.updatedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+        </div>
+        <span class="pill ${p.synced ? 'ok' : 'warn'}" style="font-size:11px">${p.synced ? '☁ 同期済' : '☁ 未送信'}</span>
+        <button class="btn" style="padding:4px 8px;font-size:11px;color:#a00" onclick="event.stopPropagation();removeProject('${p.id}')">削除</button>
+      </div>`).join('');
+  }
+  Sync.render();
+}
+
+async function newProject() {
+  const title = prompt('案件名を入力してください', '');
+  if (title === null) return;
+  const d = emptyData();
+  d.projectTitle = title.trim();
+  const id = await Store.createProject(d);
+  await openProject(id);
+}
+
+async function removeProject(id) {
+  const rec = await Store.getProjectRec(id);
+  if (!rec) return;
+  const synced = rec.syncedRev === rec.rev;
+  if (!confirm(`「${rec.title || '無題'}」をこの端末から削除しますか？` + (synced ? '\n（ドライブのデータは残ります）' : '\n⚠ まだドライブに送信されていない変更があります'))) return;
+  if (!confirm('本当に削除しますか？この操作は元に戻せません。')) return;
+  await Store.deleteProject(id);
+  showToast('削除しました');
+  renderHome();
+}
+
+async function openProject(id, fromPop) {
+  await Store.saveNow();
+  let res;
+  try { res = await Store.loadProject(id); }
+  catch (e) { alert('案件を開けませんでした：' + (e.message || e)); return; }
+  currentProjectId = id;
+  data = normalizeData(res.data);
+  currentId = null;
+  setLast({ projectId: id });
+  initHeaderInputs();
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('project-view').style.display = 'block';
+  document.getElementById('main-view').style.display = 'block';
+  document.getElementById('detail-view').style.display = 'none';
+  switchTab('list');
+  renderList();
+  SaveUI.set('idle');
+  Sync.render();
+  window.scrollTo(0, 0);
+  if (!fromPop) pushState({ v: 'project' });
+}
+
+function closeProject() {
+  flushDetailFields();
+  Store.saveNow();
+  currentProjectId = null;
+  currentId = null;
+  data = emptyData();
+  setLast({});
+  document.getElementById('project-view').style.display = 'none';
+  document.getElementById('home-view').style.display = 'block';
+  window.scrollTo(0, 0);
+  renderHome();
+}
+function backToHome() { if (curState.v === 'project') history.back(); else { curState = { v: 'home' }; history.replaceState(curState, ''); closeProject(); } }
+
+// 旧HTMLファイル（データ埋め込み型）や JSON バックアップを新しい案件として取り込む
+async function importProjectFile(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  showToast('読み込み中…', 20000);
+  try {
+    const text = await file.text();
+    let d;
+    if (/\.html?$/i.test(file.name) || /^\s*</.test(text.slice(0, 200))) {
+      const doc = new DOMParser().parseFromString(text, 'text/html');
+      const el = doc.getElementById('app-data');
+      if (!el) throw new Error('このHTMLファイルには調査データが入っていません');
+      d = JSON.parse(el.textContent);
+    } else {
+      d = JSON.parse(text.replace(/^﻿/, ''));
+    }
+    d = normalizeData(d);
+    resetPids(d);
+    if (!d.projectTitle) d.projectTitle = file.name.replace(/\.(html?|json)$/i, '');
+    await Store.createProject(d);
+    let n = 0; eachPhoto(d, p => { if (p.src) n++; });
+    showToast(`「${d.projectTitle}」を取り込みました（${d.locations.length}件・写真${n}枚）`, 4000);
+    renderHome();
+  } catch (e) {
+    alert('取り込みに失敗しました：' + (e.message || e));
+    showToast('', 1);
+  }
+}
+
+// ============================================================
+// 設定（同期先）
+// ============================================================
+function showSettings() {
+  const c = Sync.cfg();
+  document.getElementById('set-url').value = c.url;
+  document.getElementById('set-key').value = c.key;
+  document.getElementById('set-result').textContent = '';
+  document.getElementById('modal-settings').classList.add('active');
+  storageInfo();
+}
+function hideSettings() { document.getElementById('modal-settings').classList.remove('active'); }
+function saveSettings() {
+  localStorage.setItem('ms_gas_url', document.getElementById('set-url').value.trim());
+  localStorage.setItem('ms_gas_key', document.getElementById('set-key').value.trim());
+  hideSettings();
+  showToast('設定を保存しました');
+  Sync.kick(300);
+}
+async function testSettings() {
+  const out = document.getElementById('set-result');
+  localStorage.setItem('ms_gas_url', document.getElementById('set-url').value.trim());
+  localStorage.setItem('ms_gas_key', document.getElementById('set-key').value.trim());
+  out.style.color = '#555'; out.textContent = '接続テスト中…';
+  try {
+    const j = await Sync.call({ action: 'ping' }, 'GET', 30000);
+    out.style.color = '#0F6E56'; out.textContent = '✔ 接続OK：保存先フォルダ「' + (j.folder || '') + '」';
+  } catch (e) {
+    out.style.color = '#a00'; out.textContent = '✖ ' + (e.message || e);
+  }
+}
+async function storageInfo() {
+  const el = document.getElementById('set-storage');
+  if (!el) return;
+  let txt = '';
+  try {
+    if (navigator.storage && navigator.storage.persisted) {
+      const p = await navigator.storage.persisted();
+      txt += p ? '端末保存：消去されにくい設定（persistent）が有効です。' : '端末保存：ホーム画面に追加して使うと、より消えにくくなります。';
+    }
+    if (navigator.storage && navigator.storage.estimate) {
+      const e = await navigator.storage.estimate();
+      txt += `　使用量 ${(e.usage / 1048576).toFixed(1)}MB / 上限 約${(e.quota / 1073741824).toFixed(1)}GB`;
+    }
+  } catch (e) {}
+  el.textContent = txt;
+}
+
+// ============================================================
+// ドライブから復元
+// ============================================================
+async function showRestore() {
+  const m = document.getElementById('modal-restore');
+  const list = document.getElementById('restore-list');
+  m.classList.add('active');
+  if (!Sync.configured()) { list.innerHTML = '<p style="color:#a00;font-size:13px">先に⚙設定で同期先を設定してください。</p>'; return; }
+  list.innerHTML = '<p style="font-size:13px;color:#888">ドライブの案件一覧を取得中…</p>';
+  try {
+    const j = await Sync.call({ action: 'list' }, 'GET', 60000);
+    const items = (j.projects || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    list.innerHTML = items.length ? items.map(p => `
+      <div class="list-row" style="cursor:default">
+        <div style="flex:1"><div class="list-name">${esc(p.title || '（無題）')}</div>
+        <div class="list-sub">ドライブ更新 ${p.updatedAt ? new Date(p.updatedAt).toLocaleString('ja-JP') : '—'}</div></div>
+        <button class="btn btn-primary" style="padding:5px 10px;font-size:12px" onclick="restoreProject('${esc(p.projectId)}')">復元</button>
+      </div>`).join('') : '<p style="font-size:13px;color:#888">ドライブに案件がありません。</p>';
+  } catch (e) {
+    list.innerHTML = `<p style="color:#a00;font-size:13px">取得できませんでした：${esc(e.message || e)}</p>`;
+  }
+}
+function hideRestore() { document.getElementById('modal-restore').classList.remove('active'); }
+
+async function restoreProject(projectId) {
+  const local = await Store.getProjectRec(projectId);
+  if (local && !confirm(`この端末にある「${local.title || '無題'}」をドライブの内容で置き換えます。よろしいですか？` + (local.syncedRev !== local.rev ? '\n⚠ 端末側にまだ送信していない変更があります' : ''))) return;
+  const list = document.getElementById('restore-list');
+  try {
+    list.innerHTML = '<p style="font-size:13px;color:#888">データを取得中…</p>';
+    const j = await Sync.call({ action: 'get', projectId }, 'GET', 60000);
+    const d = normalizeData(JSON.parse(j.data));
+    const pics = []; eachPhoto(d, p => { if (p.pid) pics.push(p); });
+    let i = 0, miss = 0;
+    for (const p of pics) {
+      i++;
+      list.innerHTML = `<p style="font-size:13px;color:#888">写真を取得中… ${i} / ${pics.length}</p>`;
+      try {
+        const r = await Sync.call({ action: 'getPhoto', projectId, pid: p.pid }, 'GET', 60000);
+        p.src = r.src || ''; if (r.orig) p.orig = r.orig;
+        if (!p.src) miss++;
+      } catch (e) { miss++; p.src = ''; }
+    }
+    if (currentProjectId === projectId) closeProject();
+    await Store.createProject(d, { id: projectId, synced: true, replace: true, updatedAt: j.updatedAt });
+    hideRestore();
+    showToast(`復元しました（${d.locations.length}件` + (miss ? `・取得できなかった写真${miss}枚` : '') + '）', 4000);
+    renderHome();
+  } catch (e) {
+    list.innerHTML = `<p style="color:#a00;font-size:13px">復元に失敗しました：${esc(e.message || e)}</p>`;
+  }
+}
+
+// ============================================================
+// 起動
+// ============================================================
+(async function init() {
+  document.getElementById('detail-content').addEventListener('input', onDetailEdit);
+  document.getElementById('detail-content').addEventListener('change', onDetailEdit);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  history.replaceState(curState, '');
+  await renderHome();
+  const last = getLast();
+  if (last.projectId && await Store.getProjectRec(last.projectId).catch(() => null)) {
+    await openProject(last.projectId);
+    if (last.locId != null && data.locations.some(l => l.id === last.locId)) {
+      showDetail(last.locId);
+      showToast('前回の画面に戻りました', 2000);
+    }
+  }
+  Sync.kick(1500);
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+
+</script>
+</div></body></html>
