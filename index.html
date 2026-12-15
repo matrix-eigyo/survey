@@ -139,6 +139,33 @@ code{font-family:monospace;font-size:11px;background:#f0f0ec;padding:2px 5px;bor
 .pill.warn{background:#FFF8E1;color:#7a5d00}
 .pill.err{background:#FDECEA;color:#a00;font-weight:600}
 #project-list .list-row{gap:8px}
+.detail-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;background:#f5f5f3;padding:8px 0;margin-bottom:8px;border-bottom:1px solid #e0e0db}
+.detail-nav .btn{min-height:42px;padding:6px 14px;font-size:15px}
+.detail-nav .btn:disabled{opacity:.3}
+.dn-title{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn-pos{font-size:11px;color:#888;margin-left:6px;font-weight:400}
+.next-row{display:flex;gap:8px;margin-top:12px}
+.next-row .btn{min-height:50px;font-size:14px;flex:1}
+.next-row .wide{flex:2;font-weight:700}
+.issues-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#FFF8E1;border:1px solid #f0d98a;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:12px}
+.issues-box.ok{background:#E1F5EE;border-color:#9FE1CB}
+.issues-box:empty{display:none}
+.iss-chip{border:1px solid #e0b84c;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;color:#7a5d00;cursor:pointer}
+.mini{font-size:11px;padding:1px 7px;border-radius:999px;background:#f0f0ec;color:#999;white-space:nowrap}
+.mini.ok{background:#E6F1FB;color:#185FA5}
+.mini.warn{background:#FFF3D6;color:#8a5a00}
+.list-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.list-tools input[type=text]{flex:1;min-width:200px;font-size:14px;padding:9px 12px}
+.seg{display:flex;border:1px solid #d0d0cb;border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:none;background:#fff;padding:9px 12px;font-size:13px;cursor:pointer;border-right:1px solid #e0e0db;color:#333}
+.seg button:last-child{border-right:none}
+.seg button.active{background:#1D9E75;color:#fff;font-weight:600}
+#list-count{font-size:12px;color:#888;width:100%}
+.sym-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sym-bar button{min-width:46px;min-height:42px;border:1px solid #c8c8c2;background:#fafaf8;border-radius:8px;font-size:17px;cursor:pointer;color:#333}
+.sym-bar .sym-abc{font-size:13px}
+.flash{animation:flash 1.6s}
+@keyframes flash{0%,60%{box-shadow:0 0 0 3px #FFC107}100%{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -203,6 +230,11 @@ code{font-family:monospace;font-size:11px;background:#f0f0ec;padding:2px 5px;bor
   </div>
 
   <div id="tab-list">
+    <div class="list-tools">
+      <input type="text" id="list-search" placeholder="🔍 箇所NO・箇所名で検索" enterkeyhint="search" autocomplete="off" oninput="listQuery=this.value;renderList()">
+      <div class="seg" id="list-seg"></div>
+      <span id="list-count"></span>
+    </div>
     <div class="card" style="padding:8px 12px">
       <div id="location-list"></div>
       <button class="add-btn" onclick="addLocation()">＋ 間口を追加</button>
@@ -216,7 +248,7 @@ code{font-family:monospace;font-size:11px;background:#f0f0ec;padding:2px 5px;bor
 </div>
 
 <div id="detail-view" style="display:none">
-  <div class="back-btn" onclick="confirmBack()">← 一覧に戻る</div>
+  <div id="detail-nav" class="detail-nav"></div>
   <div id="detail-content"></div>
 </div>
 </div>
@@ -535,6 +567,7 @@ let listScrollY = 0; // 一覧のスクロール位置を記憶
 function persist() {
   if (!currentProjectId) return;
   Store.scheduleSave();
+  if (currentId !== null && typeof refreshDetailMeta === 'function') refreshDetailMeta();
 }
 
 function showToast(msg,ms=2000) {
@@ -584,25 +617,6 @@ function switchTab(tab) {
 // ============================================================
 // LIST / SUMMARY
 // ============================================================
-function renderList() {
-  updateHeader();
-  const el=document.getElementById('location-list');
-  if(!data.locations.length){el.innerHTML='<p style="font-size:13px;color:#999;padding:10px 0">間口が登録されていません。</p>';return;}
-  el.innerHTML=data.locations.map(l=>`
-    <div class="list-row" onclick="showDetail(${l.id})">
-      <span class="list-num">${esc(l.num)}</span>
-      <div style="flex:1">
-        <div class="list-name">${esc(l.name||'（名称未設定）')}</div>
-        <div class="list-sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          ${(()=>{const devs=[...(l.trg1?.devices||[]),...(l.trg2?.devices||[])];return devs.length?`<span style="color:#0F6E56;font-weight:500">✔ ${devs.join('・')}</span>`:`<span style="color:#aaa">機器未登録</span>`;})()}
-          <span style="color:#d0d0cb">|</span>
-          ${(()=>{const hasPh=['trg1','trg2'].some(tk=>l[tk]&&(l[tk].photos||[]).some(p=>p.src));return hasPh?'<span style="color:#185FA5">📷 写真あり</span>':'<span style="color:#aaa">📷 写真未登録</span>';})()}
-        </div>
-      </div>
-      <span class="status-badge st-${l.status}">${l.status}</span>
-    </div>`).join('');
-}
-
 function renderSummary() {
   const {done,total}=getProgress();
   document.getElementById('summary-metrics').innerHTML=`
@@ -710,25 +724,25 @@ function renderTrgPanel(l, trgKey) {
     </div>`).join('');
   const addBtn = photos.length < 6
     ? `<button class="btn" style="width:100%;margin-top:4px" onclick="addPhotoSlot('${trgKey}')">&#xFF0B; 写真スロットを追加</button>` : '';
-  const extraLeft  = EXTRA_FIELDS.slice(0,6).map(f=>`<div><div class="field-label" style="color:#333;font-weight:600">${f.label}</div><input type="text" id="${trgKey}-ex-${f.key}" value="${esc((t.extra||{})[f.key]||'')}"></div>`).join('');
-  const extraRight = EXTRA_FIELDS.slice(6).map(f=>`<div><div class="field-label" style="color:#333;font-weight:600">${f.label}</div><input type="text" id="${trgKey}-ex-${f.key}" value="${esc((t.extra||{})[f.key]||'')}"></div>`).join('');
+  const extraLeft  = EXTRA_FIELDS.slice(0,6).map(f=>`<div><div class="field-label" style="color:#333;font-weight:600">${f.label}</div><input type="text" id="${trgKey}-ex-${f.key}"${NUMERIC_KEYS.includes(f.key)?' inputmode="decimal" data-num="1"':''} value="${esc((t.extra||{})[f.key]||'')}"></div>`).join('');
+  const extraRight = EXTRA_FIELDS.slice(6).map(f=>`<div><div class="field-label" style="color:#333;font-weight:600">${f.label}</div><input type="text" id="${trgKey}-ex-${f.key}"${NUMERIC_KEYS.includes(f.key)?' inputmode="decimal" data-num="1"':''} value="${esc((t.extra||{})[f.key]||'')}"></div>`).join('');
   return `
     <div class="card">
       <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">設置場所</div><input type="text" id="${trgKey}-location" value="${esc(t.location||l.location||'')}" placeholder="例：北壁・天井付近"></div>
       <div class="grid2" style="margin-bottom:10px">
-        <div><div class="field-label" style="color:#333;font-weight:600">エリアID</div><input type="text" id="${trgKey}-areaId" value="${esc(t.areaId||l.areaId||'')}"></div>
+        <div><div class="field-label" style="color:#333;font-weight:600">エリアID</div><input type="text" id="${trgKey}-areaId" inputmode="decimal" data-num="1" value="${esc(t.areaId||l.areaId||'')}"></div>
         <div><div class="field-label" style="color:#333;font-weight:600">エリア/区域名</div><input type="text" id="${trgKey}-area" value="${esc(t.area||'')}" placeholder="例：A棟"></div>
       </div>
       <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">管理外区分</div>
         <select id="${trgKey}-zone">${ZONE_LIST.map(z=>`<option value="${z}"${t.zone===z?' selected':''}>${z||'—'}</option>`).join('')}</select>
       </div>
       <div class="grid2" style="margin-bottom:10px">
-        <div><div class="field-label" style="color:#333;font-weight:600">作業日時</div><input type="text" id="${trgKey}-workDate" value="${esc(t.workDate||l.workDate||'')}" placeholder="例：2026-05-01 10:30"></div>
+        <div><div class="field-label" style="color:#333;font-weight:600">作業日時</div><div style="display:flex;gap:6px"><input type="text" id="${trgKey}-workDate" value="${esc(t.workDate||l.workDate||'')}" placeholder="例：2026-05-01 10:30" style="flex:1"><button type="button" class="btn" style="min-width:52px" onclick="setNow('${trgKey}')">今</button></div></div>
         <div><div class="field-label" style="color:#333;font-weight:600">作業者</div><input type="text" id="${trgKey}-worker" value="${esc(t.worker||l.worker||data.common?.worker||'')}" placeholder=""></div>
       </div>
     </div>
     <div class="card">
-      <div class="section-title">使用機器（複数選択可）</div>
+      <div class="section-title" id="${trgKey}-devices">使用機器（複数選択可）</div>
       ${deviceGroupsHtml}
     </div>
     <div class="card">
@@ -809,6 +823,7 @@ function renderDetail() {
   const l=data.locations.find(x=>x.id===currentId);
   if(!l) return;
   activeTrg='trg1';
+  setTimeout(refreshDetailMeta,0);
   const isDual = l.mode==='dual';
   const modeOptions = ['single','dual'].map(m=>`<option value="${m}"${l.mode===m?' selected':''}>${m==='single'?'シングルトリガー':'２トリガー'}</option>`).join('');
   const trg1Html = renderTrgPanel(l,'trg1');
@@ -822,6 +837,7 @@ function renderDetail() {
   document.getElementById('detail-content').innerHTML=`
     <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="loadPhoto(this)">
     <input type="file" id="photo-input-file" accept="image/*" style="display:none" onchange="loadPhoto(this)">
+    <div id="detail-issues" class="issues-box"></div>
     <div class="card">
       <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">構成タイプ</div>
         <select id="f-mode" onchange="onModeChange(this.value)">${modeOptions}</select></div>
@@ -831,13 +847,15 @@ function renderDetail() {
           <select id="f-status">${STATUS_LIST.map(s=>`<option${l.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
       </div>
       <div style="margin-bottom:10px"><div class="field-label" style="color:#333;font-weight:600">箇所名</div><input type="text" id="f-name" value="${esc(l.name)}" placeholder="例：E1棟 1F出入口"></div>
-      <div style="margin-bottom:0"><div class="field-label" style="color:#333;font-weight:600">機器ID</div><input type="text" id="f-deviceId" value="${esc(l.deviceId||'')}" placeholder="例：1"></div>
+      <div style="margin-bottom:0"><div class="field-label" style="color:#333;font-weight:600">機器ID</div><input type="text" id="f-deviceId" inputmode="decimal" data-num="1" value="${esc(l.deviceId||'')}" placeholder="例：1"></div>
     </div>
     ${trgTabsHtml}
     <div id="trg1-panel">${trg1Html}</div>
     <div id="trg2-panel" style="display:none">${trg2Html}</div>
-    <div class="action-row">
-      <button class="save-btn" onclick="saveDetail()">保存</button>
+    <div class="next-row">
+      <button class="btn" onclick="gotoAdjacent(-1)">◀ 前へ</button>
+      <button class="btn btn-primary wide" onclick="doneAndNext()">✔ 実施済みにして次へ</button>
+      <button class="btn" onclick="gotoAdjacent(1)">次へ ▶</button>
     </div>
     <div style="text-align:right;margin-top:16px;padding-top:12px;border-top:1px solid #f0f0ec">
       <button onclick="deleteLocation()" style="font-size:11px;color:#bbb;background:none;border:none;cursor:pointer;padding:4px 8px;text-decoration:underline">この間口を削除する</button>
@@ -1680,6 +1698,258 @@ window.addEventListener('load',()=>{
 
 
 // ============================================================
+// 現場入力の使い勝手（入力漏れ表示・前後移動・絞り込み・数字入力・記号ボタン）
+// ============================================================
+
+// 入力漏れチェックの対象（写真・使用機器に加えて、以下の計測項目）
+// ※対象を増減したい場合はここを編集
+const REQUIRED_EXTRA = [
+  { key: 'dimension', short: '寸法' },
+  { key: 'noise_lf',  short: 'ノイズLF' },
+  { key: 'noise_rf',  short: 'ノイズRF' },
+];
+// 数字キーボードを出す項目
+const NUMERIC_KEYS = ['noise_lf', 'noise_rf', 'trigger_v', 'mag_range'];
+
+function activeTrgKeys(l) { return l.mode === 'dual' ? ['trg1', 'trg2'] : ['trg1']; }
+
+function locIssues(l) {
+  const out = [];
+  activeTrgKeys(l).forEach(k => {
+    const t = l[k];
+    if (!t) return;
+    const pre = l.mode === 'dual' ? (k === 'trg1' ? 'TRG1 ' : 'TRG2 ') : '';
+    (t.photos || []).forEach((p, i) => {
+      if (!p.src) out.push({ k, type: 'photo', slot: i, label: pre + String(p.label || ('写真' + (i + 1))).replace(/（.*?）|\(.*?\)/g, '') });
+    });
+    if (!(t.devices || []).length) out.push({ k, type: 'devices', label: pre + '使用機器', short: '機器' });
+    REQUIRED_EXTRA.forEach(f => {
+      if (!String((t.extra || {})[f.key] || '').trim()) {
+        const def = EXTRA_FIELDS.find(x => x.key === f.key);
+        out.push({ k, type: 'extra', key: f.key, label: pre + (def ? def.label : f.short), short: f.short });
+      }
+    });
+  });
+  return out;
+}
+function photoCount(l) {
+  let n = 0, tot = 0;
+  activeTrgKeys(l).forEach(k => ((l[k] && l[k].photos) || []).forEach(p => { tot++; if (p.src) n++; }));
+  return { n, tot };
+}
+
+// ---------- 一覧の絞り込み・検索 ----------
+let listFilter = 'all', listQuery = '';
+function matchesFilter(l) {
+  if (listFilter === 'todo' && l.status === '実施済み') return false;
+  if (listFilter === 'done' && l.status !== '実施済み') return false;
+  if (listFilter === 'issue' && !locIssues(l).length) return false;
+  const q = listQuery.trim().toLowerCase();
+  if (q) {
+    const hay = [l.num, l.name, l.deviceId, l.trg1 && l.trg1.location, l.trg1 && l.trg1.area].join(' ').toLowerCase();
+    if (!q.split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+function setListFilter(f) { listFilter = f; renderList(); }
+function resetListFilter() {
+  listFilter = 'all'; listQuery = '';
+  const s = document.getElementById('list-search');
+  if (s) s.value = '';
+}
+function renderListTools() {
+  const all = data.locations;
+  const cnt = {
+    all: all.length,
+    todo: all.filter(l => l.status !== '実施済み').length,
+    done: all.filter(l => l.status === '実施済み').length,
+    issue: all.filter(l => locIssues(l).length).length,
+  };
+  const names = { all: 'すべて', todo: '未', done: '実施済み', issue: '⚠ 入力漏れ' };
+  const seg = document.getElementById('list-seg');
+  if (seg) seg.innerHTML = Object.keys(names).map(k =>
+    `<button class="${listFilter === k ? 'active' : ''}" onclick="setListFilter('${k}')">${names[k]} ${cnt[k]}</button>`).join('');
+}
+
+function renderList() {
+  updateHeader();
+  renderListTools();
+  const el = document.getElementById('location-list');
+  const cntEl = document.getElementById('list-count');
+  if (!data.locations.length) {
+    el.innerHTML = '<p style="font-size:13px;color:#999;padding:10px 0">間口が登録されていません。</p>';
+    if (cntEl) cntEl.textContent = '';
+    return;
+  }
+  const shown = data.locations.filter(matchesFilter);
+  if (cntEl) cntEl.textContent = (listFilter !== 'all' || listQuery.trim()) ? `${shown.length} / ${data.locations.length} 件を表示` : '';
+  if (!shown.length) { el.innerHTML = '<p style="font-size:13px;color:#999;padding:10px 0">条件に合う間口はありません。</p>'; return; }
+  el.innerHTML = shown.map(l => {
+    const devs = [...((l.trg1 && l.trg1.devices) || []), ...(l.mode === 'dual' ? ((l.trg2 && l.trg2.devices) || []) : [])];
+    const pc = photoCount(l);
+    const miss = locIssues(l).filter(x => x.type !== 'photo');
+    const missShort = [...new Set(miss.map(x => x.short))];
+    return `
+    <div class="list-row" onclick="showDetail(${l.id})">
+      <span class="list-num">${esc(l.num)}</span>
+      <div style="flex:1;min-width:0">
+        <div class="list-name">${esc(l.name || '（名称未設定）')}</div>
+        <div class="list-sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px">
+          ${devs.length ? `<span style="color:#0F6E56;font-weight:500">✔ ${esc(devs.join('・'))}</span>` : ''}
+          <span class="mini ${pc.tot && pc.n === pc.tot ? 'ok' : (pc.tot ? 'warn' : '')}">📷 ${pc.n}/${pc.tot}</span>
+          ${missShort.length ? `<span class="mini warn">⚠ 未入力：${esc(missShort.join('・'))}</span>` : ''}
+        </div>
+      </div>
+      <span class="status-badge st-${l.status}">${l.status}</span>
+    </div>`;
+  }).join('');
+}
+
+// ---------- 詳細画面：前後移動・入力漏れ ----------
+function navList() { return data.locations.filter(l => l.id === currentId || matchesFilter(l)); }
+function adjacentId(dir) {
+  const list = navList();
+  const i = list.findIndex(l => l.id === currentId);
+  const t = i >= 0 ? list[i + dir] : null;
+  return t ? t.id : null;
+}
+function gotoLoc(id) {
+  flushDetailFields();
+  showDetail(id, true);
+  curState = { v: 'detail', id };
+  history.replaceState(curState, '');   // 「戻る」は一覧へ戻るように履歴を積まない
+}
+function gotoAdjacent(dir) {
+  const id = adjacentId(dir);
+  if (id == null) { showToast(dir > 0 ? 'これが最後の間口です' : 'これが最初の間口です'); return; }
+  gotoLoc(id);
+}
+function doneAndNext() {
+  const l = data.locations.find(x => x.id === currentId);
+  if (!l) return;
+  const iss = locIssues(l);
+  if (iss.length && !confirm('未入力の項目があります：\n・' + iss.map(x => x.label).join('\n・') + '\n\nこのまま実施済みにしますか？')) return;
+  const s = document.getElementById('f-status');
+  if (s) s.value = '実施済み';
+  l.status = '実施済み';
+  detailDirty = true;
+  flushDetailFields();
+  persist();
+  const nid = adjacentId(1);
+  if (nid == null) { refreshDetailMeta(); showToast('実施済みにしました。これが最後の間口です', 2500); return; }
+  gotoLoc(nid);
+  showToast('実施済みにしました', 1500);
+}
+
+function renderDetailNav() {
+  const el = document.getElementById('detail-nav');
+  const l = data.locations.find(x => x.id === currentId);
+  if (!el || !l) return;
+  const list = navList();
+  const i = list.findIndex(x => x.id === currentId);
+  const filtered = listFilter !== 'all' || listQuery.trim();
+  el.innerHTML = `
+    <button class="btn" onclick="confirmBack()">← 一覧</button>
+    <div class="dn-title"><b>${esc(l.num)}</b> ${esc(l.name || '（名称未設定）')}<span class="dn-pos">${i + 1}/${list.length}${filtered ? '（絞込中）' : ''}</span></div>
+    <button class="btn" onclick="gotoAdjacent(-1)" ${i > 0 ? '' : 'disabled'} aria-label="前の間口">◀</button>
+    <button class="btn" onclick="gotoAdjacent(1)" ${i < list.length - 1 ? '' : 'disabled'} aria-label="次の間口">▶</button>`;
+}
+let _issues = [];
+function renderDetailIssues() {
+  const el = document.getElementById('detail-issues');
+  const l = data.locations.find(x => x.id === currentId);
+  if (!el || !l) return;
+  _issues = locIssues(l);
+  if (!_issues.length) {
+    el.className = 'issues-box ok';
+    el.innerHTML = '<span style="color:#0F6E56;font-weight:600">✔ 必要な項目はすべて入力済みです</span>';
+  } else {
+    el.className = 'issues-box';
+    el.innerHTML = '<span style="font-weight:700;color:#7a5d00">⚠ 未入力</span>' +
+      _issues.map((x, i) => `<button class="iss-chip" onclick="jumpIssue(${i})">${esc(x.label)}</button>`).join('');
+  }
+}
+function jumpIssue(i) {
+  const l = data.locations.find(x => x.id === currentId);
+  const x = _issues[i];
+  if (!l || !x) return;
+  if (l.mode === 'dual' && x.k !== activeTrg) switchTrg(x.k);
+  const target = x.type === 'photo' ? document.querySelector(`.photo-card[data-trg="${x.k}"][data-slot="${x.slot}"]`)
+    : x.type === 'devices' ? document.getElementById(x.k + '-devices')
+    : document.getElementById(x.k + '-ex-' + x.key);
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (x.type === 'extra') setTimeout(() => target.focus({ preventScroll: true }), 450);
+  target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
+}
+// 入力のたびに見出しと入力漏れ表示を更新
+function refreshDetailMeta() {
+  if (currentId === null || document.getElementById('detail-view').style.display === 'none') return;
+  renderDetailNav();
+  renderDetailIssues();
+}
+
+// 作業日時「今」
+function setNow(trgKey) {
+  const el = document.getElementById(trgKey + '-workDate');
+  if (!el) return;
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  el.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+// ---------- 数字欄の記号ボタン（数字キーボードに無い記号を入力） ----------
+const SYMBOLS = ['?', '/', '―', '×', '、', '-', '.'];
+let symTarget = null;
+function symBar() {
+  let b = document.getElementById('sym-bar');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'sym-bar';
+    b.className = 'sym-bar';
+    b.innerHTML = SYMBOLS.map(s => `<button type="button" tabindex="-1" onmousedown="event.preventDefault()" onclick="symInsert('${s}')">${s}</button>`).join('') +
+      `<button type="button" tabindex="-1" class="sym-abc" onmousedown="event.preventDefault()" onclick="symToText()">あA</button>`;
+  }
+  return b;
+}
+function symInsert(ch) {
+  const el = symTarget;
+  if (!el) return;
+  const s = el.selectionStart != null ? el.selectionStart : el.value.length;
+  const e = el.selectionEnd != null ? el.selectionEnd : s;
+  el.value = el.value.slice(0, s) + ch + el.value.slice(e);
+  try { el.setSelectionRange(s + ch.length, s + ch.length); } catch (err) {}
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+// この欄だけ通常のキーボード（文字入力）に切り替える
+function symToText() {
+  const el = symTarget;
+  if (!el) return;
+  el.setAttribute('inputmode', 'text');
+  el.blur();
+  setTimeout(() => el.focus(), 60);
+}
+document.addEventListener('focusin', e => {
+  const t = e.target;
+  if (t && t.dataset && t.dataset.num) {
+    symTarget = t;
+    const b = symBar();
+    t.insertAdjacentElement('afterend', b);
+    b.style.display = 'flex';
+  }
+});
+document.addEventListener('focusout', e => {
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a.dataset && a.dataset.num) return;
+    const b = document.getElementById('sym-bar');
+    if (b) b.style.display = 'none';
+    if (symTarget && symTarget.getAttribute('inputmode') === 'text') symTarget.setAttribute('inputmode', 'decimal');
+    symTarget = null;
+  }, 200);
+});
+
+// ============================================================
 // 端末内データベース（IndexedDB）
 //   projects : 案件ごとのテキストデータ（写真本体は含まない）
 //   photos   : 写真1枚ごとのデータ（needSync=1 はドライブ未送信）
@@ -2112,6 +2382,7 @@ async function openProject(id, fromPop) {
   currentProjectId = id;
   data = normalizeData(res.data);
   currentId = null;
+  resetListFilter();
   setLast({ projectId: id });
   initHeaderInputs();
   document.getElementById('home-view').style.display = 'none';
