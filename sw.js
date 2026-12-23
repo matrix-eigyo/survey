@@ -1,6 +1,6 @@
 // オフラインでもアプリを開けるようにするための仕組み
 // アプリを更新したら VERSION の数字を変えてください
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'matrix-survey-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
